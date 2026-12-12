@@ -220,21 +220,21 @@
 </div></footer>
 
 <script>
-  // 배포 저장소: "소유자/이름". 비워 두면 다운로드 버튼이 '준비 중'으로 표시됩니다.
-  var REPO = '';
+  // 배포 저장소(소유자/이름). 첫 릴리스가 올라오면 다운로드 버튼이 자동으로 켜지고, 그 전까지는 '곧 공개됩니다'로 표시됩니다.
+  var REPO = 'gggip21/maple-key-overlay';
   var btns = [document.getElementById('dl'), document.getElementById('dl2')];
-  if (!/^[\w.-]+\/[\w.-]+$/.test(REPO)) {
-    btns.forEach(function (b) { b.setAttribute('aria-disabled', 'true'); b.textContent = '곧 공개됩니다'; b.removeAttribute('href'); });
-  } else {
-    var rel = 'https://github.com/' + REPO + '/releases/latest';
-    btns.forEach(function (b) { b.href = rel; });
-    fetch('https://api.github.com/repos/' + REPO + '/releases/latest').then(function (r) { return r.json(); }).then(function (j) {
+  btns.forEach(function (b) { b.setAttribute('aria-disabled', 'true'); b.textContent = '곧 공개됩니다'; b.removeAttribute('href'); });
+  if (/^[\w.-]+\/[\w.-]+$/.test(REPO)) {
+    fetch('https://api.github.com/repos/' + REPO + '/releases/latest').then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
       if (!j || !/^v?\d+\.\d+\.\d+/.test(j.tag_name || '')) return;
-      document.getElementById('ver').textContent = j.tag_name + ' · Windows 10 / 11 · 무료 · 설치 없이 실행';
-      document.getElementById('ver2').textContent = '최신 버전 ' + j.tag_name;
+      var base = 'https://github.com/' + REPO + '/releases/download/', url = '';
       (j.assets || []).some(function (a) {
-        if (/^MapleKeyOverlay-.*\.zip$/.test(a.name) && a.browser_download_url.indexOf('https://github.com/' + REPO + '/releases/download/') === 0) { btns.forEach(function (b) { b.href = a.browser_download_url; }); return true; }
+        if (/^MapleKeyOverlay-.*\.zip$/.test(a.name) && a.browser_download_url.indexOf(base) === 0) { url = a.browser_download_url; return true; }
       });
+      if (!url) return;
+      btns.forEach(function (b) { b.href = url; b.removeAttribute('aria-disabled'); b.textContent = b.id === 'dl' ? 'Windows용 다운로드' : '최신 버전 다운로드'; });
+      document.getElementById('ver').textContent = j.tag_name + ' · Windows 10 / 11 · 무료 · 설치 없이 바로 실행';
+      document.getElementById('ver2').textContent = '최신 버전 ' + j.tag_name;
     }).catch(function () { });
   }
   // '다운로드' 링크: 다운로드 영역이 화면 맨 위가 아니라 아래쪽에 오도록 스크롤해서, 위의 동작 방식 설명이 함께 보이게 한다
