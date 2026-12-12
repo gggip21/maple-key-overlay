@@ -1,0 +1,84 @@
+name: OBS plugin
+
+# OBS 플러그인(DLL)을 빌드한다. 브랜치에 obs-plugin/ 이나 web/ 이 바뀌어 올라오면 빌드만 해 보고(압축 파일은 Actions 결과물로 보관),
+# v* 태그가 올라오면 같은 릴리스에 MapleKeyOverlay-OBS-vX.Y.Z.zip 과 SHA256SUMS-OBS.txt 를 붙인다.
+on:
+  push:
+    branches: [ "obs-plugin/**" ]
+    tags: [ "v*" ]
+    paths: [ "obs-plugin/**", "web/**", ".github/workflows/obs-plugin.yml" ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 버전 정하기
+        id: ver
+        shell: pwsh
+        run: |
+          if ($env:GITHUB_REF -like 'refs/tags/v*') { $v = $env:GITHUB_REF_NAME.TrimStart('v') } else { $v = '0.0.0-ci' }
+          "version=$v" >> $env:GITHUB_OUTPUT
+
+      - name: 빌드
+        shell: pwsh
+        run: |
+          cmake -S obs-plugin -B build -A x64 "-DMKO_VERSION=${{ steps.ver.outputs.version }}" "-DMKO_REPO=${{ github.repository }}" 2>&1 | Tee-Object -FilePath build.log
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          cmake --build build --config Release 2>&1 | Tee-Object -FilePath build.log -Append
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
+      - name: 오류를 주석으로 표시
+        if: failure()
+        shell: pwsh
+        run: |
+          # 로그를 직접 열람할 수 없는 경우를 위해 오류 줄을 Annotations 로 남긴다.
+          $n = 0
+          Get-Content build.log | Where-Object { $_ -match 'error C\d+|error LNK|fatal error|CMake Error|Could not' } | Select-Object -First 25 | ForEach-Object {
+            $n++
+            $m = ($_ -replace '[\r\n%]', ' ')
+            Write-Host "::error title=build error $n::$m"
+          }
+
+      - name: 묶음 만들기
+        shell: pwsh
+        run: |
+          $v = '${{ steps.ver.outputs.version }}'
+          $root = "pkg/maple-key-overlay"
+          New-Item -ItemType Directory -Force "$root/bin/64bit" | Out-Null
+          New-Item -ItemType Directory -Force "$root/data/web" | Out-Null
+          Copy-Item build/Release/maple-key-overlay.dll "$root/bin/64bit/"
+          Copy-Item web/* "$root/data/web/"
+          Copy-Item obs-plugin/README.txt "pkg/README.txt"
+          $zip = "MapleKeyOverlay-OBS-v$v.zip"
+          Compress-Archive -Path "pkg/maple-key-overlay","pkg/README.txt" -DestinationPath $zip
+          $h = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
+          "$h *$zip" | Out-File -Encoding ascii SHA256SUMS-OBS.txt
+          Get-Content SHA256SUMS-OBS.txt
+          "ZIP=$zip" >> $env:GITHUB_ENV
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: obs-plugin
+          path: |
+            ${{ env.ZIP }}
+            SHA256SUMS-OBS.txt
+
+      - name: 릴리스에 첨부 (태그일 때만)
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # exe 쪽 릴리스 작업(release.yml)이 릴리스를 만들 때까지 기다린다 (최대 약 10분).
+          for ($i = 0; $i -lt 40; $i++) {
+            gh release view $env:GITHUB_REF_NAME 2>$null | Out-Null
+            if ($LASTEXITCODE -eq 0) { break }
+            Start-Sleep -Seconds 15
+          }
+          gh release upload $env:GITHUB_REF_NAME $env:ZIP SHA256SUMS-OBS.txt --clobber
