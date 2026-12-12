@@ -24,3 +24,5 @@ jobs:
           path: site
       - id: d
         uses: actions/deploy-pages@v4
+
+# site 폴더를 GitHub Pages 로 배포합니다 (Settings → Pages → Source: GitHub Actions)
