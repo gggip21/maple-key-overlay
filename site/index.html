@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Maple Key Overlay - 방송용 키 입력 표시</title>
-<meta name="description" content="메이플스토리 방송용 키 입력 오버레이. 단축키 스크린샷을 올리면 자동으로 프리셋이 만들어지고, OBS 브라우저 소스로 바로 쓸 수 있습니다.">
+<meta name="description" content="메이플스토리 방송용 키 입력 오버레이. 메이플 단축키 스크린샷을 올리면 자동으로 프리셋이 만들어지고, OBS 브라우저 소스로 바로 쓸 수 있습니다.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23ff6fae'/%3E%3Cstop offset='1' stop-color='%23a46bff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Crect x='11' y='20' width='42' height='24' rx='5' fill='none' stroke='%23fff' stroke-width='3'/%3E%3Cpath d='M18 28h4M26 28h4M34 28h4M42 28h4M20 36h24' stroke='%23fff' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
   :root { --bg:#12121a; --card:#1b1b27; --line:#2f2f46; --txt:#ececf5; --dim:#9a9ab5; --acc:#ff6fae; --acc2:#a46bff; }
@@ -138,7 +138,7 @@
 <main>
 <div class="hero"><div class="wrap">
   <h1>방송에 <em>내 키 입력</em>을<br>보여주세요</h1>
-  <p>단축키 설정 화면을 캡처해 올리면 아이콘이 자동으로 정리됩니다. OBS·프릭샷 같은 방송 프로그램에 주소만 붙여넣으면 끝.</p>
+  <p>메이플 단축키 설정 화면을 캡처해 올리면 아이콘이 자동으로 정리됩니다. OBS·프릭샷 같은 방송 프로그램에 주소만 붙여넣으면 끝.</p>
   <div class="cta"><a class="btn primary dl" id="dl" href="#download">Windows용 다운로드</a><a class="btn" href="#start">사용 방법 보기</a></div>
   <div class="meta" id="ver">Windows 10 / 11 · 무료 · 설치 없이 바로 실행</div>
   <div class="stage" aria-label="실제 오버레이 시연"><iframe src="demo/overlay.html?static=demo.json" title="오버레이 시연" loading="lazy" tabindex="-1"></iframe><span class="tag">방송 화면 예시</span></div>
@@ -148,7 +148,7 @@
   <h2>이런 걸 할 수 있어요</h2>
   <p class="lead">필요한 기능만 담았습니다.</p>
   <div class="grid">
-    <div class="card"><h3>스크린샷으로 프리셋 생성</h3><p>게임의 단축키 설정 화면을 붙여넣으면 키 칸과 아이콘을 자동으로 인식합니다. 인식 격자는 드래그로 미세 조정할 수 있어요.</p></div>
+    <div class="card"><h3>스크린샷으로 프리셋 생성</h3><p>게임의 메이플 단축키 설정 화면을 붙여넣으면 키 칸과 아이콘을 자동으로 인식합니다. 인식 격자는 드래그로 미세 조정할 수 있어요.</p></div>
     <div class="card"><h3>누른 키만 표시</h3><p>눌렀을 때만 키가 나타납니다. 강조색, 투명도, 크기, 남아 있는 시간은 제어판에서 바로 조절합니다.</p></div>
     <div class="card"><h3>게임 창에서만 동작</h3><p>지정한 게임 창이 맨 앞일 때만 표시합니다. 다른 창에서 입력한 비밀번호나 채팅은 방송에 나오지 않습니다.</p></div>
     <div class="card"><h3>캐릭터별 프리셋</h3><p>그룹으로 묶고 끌어서 순서를 바꿀 수 있습니다. 프리셋마다 강조색도 따로 저장됩니다.</p></div>
@@ -163,7 +163,7 @@
   <ol class="steps">
     <li><div><b>Maple Key Overlay 실행</b><span>다운로드한 파일을 실행하면 제어판이 열립니다. 이후엔 트레이 아이콘을 더블클릭하면 됩니다.</span></div></li>
     <li><div><b>방송 프로그램에 추가</b><span><b style="display:inline">OBS</b>는 소스 + → 브라우저, <b style="display:inline">프릭샷</b>은 하단 소스 영역의 ➕ → 웹 URL 소스를 고르고, 제어판에 표시된 주소(<code>http://127.0.0.1:8765/overlay</code>)를 붙여넣습니다. 웹 주소(브라우저) 소스를 지원하는 프로그램이면 같은 방법으로 쓸 수 있습니다.</span></div></li>
-    <li><div><b>프리셋 만들기</b><span>게임에서 <b style="display:inline">Win + Shift + S</b> 로 단축키 설정 창의 키보드 부분을 드래그해 캡처하고, 제어판의 프리셋 만들기에 <b style="display:inline">Ctrl + V</b> 로 붙여넣습니다.</span></div></li>
+    <li><div><b>프리셋 만들기</b><span>게임에서 <b style="display:inline">Win + Shift + S</b> 로 메이플 단축키 설정 창의 키보드 부분을 드래그해 캡처하고, 제어판의 프리셋 만들기에 <b style="display:inline">Ctrl + V</b> 로 붙여넣습니다.</span></div></li>
   </ol>
   <div class="guide" aria-label="프리셋 만들기 방법 안내">
     <div class="gstage">
