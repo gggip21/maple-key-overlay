@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>Maple Key Overlay</title>
+<style>
+  html, body { margin: 0; height: 100%; background: transparent; overflow: hidden;
+    font-family: "Pretendard", "Malgun Gothic", "Segoe UI", sans-serif; }
+
+  /* ---------- 키보드 배열 모드: 키마다 자리가 고정, 누를 때만 보임 ---------- */
+  #kb { position: fixed; left: 16px; bottom: 16px; }
+  #kb.top { bottom: auto; top: 16px; }
+  .slot { position: absolute; box-sizing: border-box; opacity: var(--ghost, 0); overflow: hidden;
+    border-radius: calc(var(--u) * .12); transition: none; }
+  .slot img { width: 100%; height: 100%; display: block; object-fit: fill; }
+  .slot.text { display: flex; align-items: center; justify-content: center; background: rgba(18,18,26,.85);
+    color: #fff; font-weight: 700; font-size: calc(var(--u) * .4); border: 2px solid var(--accent); }
+  /* 프리셋 미선택: 모든 키를 흰 키캡으로 */
+  .slot.text.plain { background: linear-gradient(#fbfbfb, #dedede); color: #3a3a3a; border: calc(var(--u) * .05) solid #bcbcbc;
+    box-shadow: inset 0 calc(var(--u) * -.06) 0 #c8c8c8; font-size: calc(var(--u) * .3); }
+  .slot.text.plain.on { border-color: var(--accent); }
+  .card.plain { background: linear-gradient(#fbfbfb, #dedede); color: #3a3a3a; }
+  /* 메이플 스타일 방향키: 연한 회색 키캡 + 작은 회색 삼각형 */
+  .slot.glyph, .slot.cap { display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(#fbfbfb, #dedede); border: calc(var(--u) * .05) solid #bcbcbc;
+    box-shadow: inset 0 calc(var(--u) * -.06) 0 #c8c8c8; --tri: #8c8c8c; }
+  .slot.cap img { flex: none; border-radius: calc(var(--u) * .1); }
+  .slot.cap.on { border-color: var(--accent); }
+  .slot.glyph::after { content: ''; width: 0; height: 0; border-style: solid; border-color: transparent; }
+  .slot.glyph[data-dir="up"]::after    { border-width: 0 calc(var(--u) * .17) calc(var(--u) * .2) calc(var(--u) * .17); border-bottom-color: var(--tri); }
+  .slot.glyph[data-dir="down"]::after  { border-width: calc(var(--u) * .2) calc(var(--u) * .17) 0 calc(var(--u) * .17); border-top-color: var(--tri); }
+  .slot.glyph[data-dir="left"]::after  { border-width: calc(var(--u) * .17) calc(var(--u) * .2) calc(var(--u) * .17) 0; border-right-color: var(--tri); }
+  .slot.glyph[data-dir="right"]::after { border-width: calc(var(--u) * .17) 0 calc(var(--u) * .17) calc(var(--u) * .2); border-left-color: var(--tri); }
+  .slot.glyph.on { border-color: var(--accent); --tri: var(--accent-solid, var(--accent)); }
+  .slot.on { opacity: 1; transform: scale(1.05); z-index: 2; transition: opacity .02s, transform .05s;
+    box-shadow: 0 0 calc(var(--u) * .22) var(--accent), 0 0 0 calc(var(--u) * .04) var(--accent); overflow: visible; }
+  /* 붙어 있는 키캡(방향키 등)은 키우거나 두꺼운 링을 두르지 않고, 테두리 색 + 약한 빛만 (옆 키와 겹치지 않게) */
+  .slot.glyph.on, .slot.cap.on { transform: none; box-shadow: inset 0 calc(var(--u) * -.06) 0 #c8c8c8, 0 0 calc(var(--u) * .16) var(--accent); }
+  .slot.on img { border-radius: calc(var(--u) * .12); }
+
+  /* ---------- 한 줄 모드 ---------- */
+  #bar { position: fixed; left: 16px; right: 16px; bottom: 16px; display: flex; gap: calc(12px * var(--size, 1));
+    align-items: flex-end; flex-wrap: nowrap; }
+  #bar.top { bottom: auto; top: 16px; align-items: flex-start; }
+  .card { position: relative; flex: 0 0 auto; width: calc(72px * var(--size, 1)); padding: calc(8px * var(--size, 1));
+    box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: calc(4px * var(--size, 1));
+    background: rgba(18, 18, 26, .82); border: calc(3px * var(--size, 1)) solid var(--accent, #ff6fae);
+    border-radius: calc(14px * var(--size, 1)); color: #fff;
+    box-shadow: 0 0 calc(18px * var(--size, 1)) var(--accent, #ff6fae), 0 4px 0 rgba(0,0,0,.35);
+    animation: pop .1s ease-out; transition: opacity .25s, transform .25s; }
+  .card img { width: calc(52px * var(--size, 1)); height: calc(52px * var(--size, 1)); object-fit: contain; border-radius: calc(6px * var(--size, 1)); }
+  .card .k { font-size: calc(15px * var(--size, 1)); font-weight: 700; line-height: 1; white-space: nowrap; }
+  .card.textonly { padding-top: calc(14px * var(--size, 1)); padding-bottom: calc(14px * var(--size, 1)); }
+  .card.textonly .k { font-size: calc(26px * var(--size, 1)); }
+  .card.up { opacity: 0; transform: translateY(6px) scale(.92); }
+  .card.held { transform: translateY(2px) scale(1.05); }
+  @keyframes pop { from { transform: scale(.7); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+</style>
+</head>
+<body>
+<div id="kb" hidden></div>
+<div id="bar" hidden></div>
+<script src="keys.js"></script>
+<script>
+(function () {
+  var kb = document.getElementById('kb'), bar = document.getElementById('bar');
+  var state = null, preset = null, presetId = null;
+  var cards = {};               // 한 줄 모드: keyId -> {el, timer}
+  var slots = {};               // 키보드 모드: keyId -> {el, timer}
+  var MAX = 10;
+  var DIRS = { '↑': 'up', '↓': 'down', '←': 'left', '→': 'right' };
+  var swapMap = {};
+
+  // 키스왑: 논리 키(윈도우가 받는 키) → 그 키가 실제로 놓인 물리 칸. 등록이 없으면 그대로.
+  // 예) 넘버패드 2↔5 를 바꿔 쓰면 '넘버패드 2(↓)'는 물리 5 칸에 그려진다.
+  function phys(id) { return swapMap[id] || id; }
+
+  // 아이콘이 없어도 글자(화살표)로 보여 줄 키: 방향키 + (넘버패드 이동 모드일 때) 넘버패드 8/4/6/2 의 이동 화살표
+  function glyphs(st) {
+    var g = {};
+    if (st.showArrows) { g.Up = '↑'; g.Down = '↓'; g.Left = '←'; g.Right = '→'; }
+    if (st.numpadMove) { g[phys('Num8')] = '↑'; g[phys('Num4')] = '←'; g[phys('Num6')] = '→'; g[phys('Num2')] = '↓'; }
+    return g;
+  }
+  // 넘버패드 이동 모드에서는 넘버패드 7/9/1/3/0/. 가 Home/PgUp/End/PgDn/Ins/Del 과 같은 키이므로,
+  // 프리셋에 넘버패드 칸이 따로 없으면 그 키의 아이콘을 가져다 쓴다 (프리셋에 직접 있으면 그것을 우선).
+  var ALIAS = { Num7: 'Home', Num9: 'PgUp', Num1: 'End', Num3: 'PgDn', Num0: 'Ins', 'Num.': 'Del' };
+  function getDef(id, st) {
+    var keys = preset && preset.keys; if (!keys) return null;
+    // 키스왑: 이 칸의 물리 키가 실제로 내는 키(짝)의 아이콘을 쓴다. 짝이 프리셋에 있으면 이 칸에 없어도 표시,
+    // 짝이 프리셋에 없고 자기 자신만 있으면 (그 키는 이제 다른 칸으로 옮겨 갔으므로) 숨긴다.
+    var q = swapMap[id];
+    if (q && !(st.numpadMove && /^Num/.test(id))) { if (keys[q]) return keys[q]; if (keys[id]) return null; }
+    if (keys[id]) return keys[id];
+    var logical = st.numpadMove ? (swapMap[id] || id) : id;   // 이 칸에 놓인 키가 실제로 내는 키
+    if (st.numpadMove && ALIAS[logical] && keys[ALIAS[logical]]) {
+      var a = keys[ALIAS[logical]], wide = id === 'Num0';  // 0 키는 2칸 폭이라 아이콘을 가운데에
+      return { icon: a.icon, label: a.label, center: wide || !!a.center };
+    }
+    return null;
+  }
+  // 넘버패드 이동 모드: 원래 방향키/Ins·Home 칸은 없애고 넘버패드 블록이 그 자리로 간다.
+  // 입력도 합쳐서, 실제 방향키·Home 등을 눌러도 넘버패드의 같은 칸이 켜진다.
+  var NAV_IDS = ['Ins', 'Home', 'PgUp', 'Del', 'End', 'PgDn', 'Up', 'Down', 'Left', 'Right'];
+  function navMerge(st) {
+    return { Home: phys('Num7'), Up: phys('Num8'), PgUp: phys('Num9'), Left: phys('Num4'), Right: phys('Num6'),
+             End: phys('Num1'), Down: phys('Num2'), PgDn: phys('Num3'), Ins: phys('Num0'), Del: phys('Num.') };
+  }
+  function layoutFor(st) {
+    if (!st.numpadMove) return MKO_LAYOUT;
+    var out = [];
+    MKO_LAYOUT.forEach(function (e) {
+      if (NAV_IDS.indexOf(e.id) >= 0) return;
+      if (e.grp === 'np') { var c = {}; for (var p in e) c[p] = e[p]; c.x = e.x - MKO_NP + MKO_NAV; out.push(c); }
+      else out.push(e);
+    });
+    // 스왑이 없어서 ↓ 가 넘버패드 2 에 있으면, 가운데 줄(5)로 끌어올려 ↑ 바로 아래에 ←↓→ 가 붙게 한다
+    if (phys('Num2') === 'Num2') {
+      var n5 = null; out.forEach(function (e) { if (e.id === 'Num5') n5 = e; });
+      if (n5) out = out.filter(function (e) { return e.id !== 'Num5'; }).map(function (e) {
+        if (e.id !== 'Num2') return e;
+        var c = {}; for (var p in e) c[p] = e[p]; c.y = n5.y; return c;
+      });
+    }
+    return out;
+  }
+  function buildSwapMap(st) {
+    swapMap = {};
+    st.swaps.forEach(function (p) { if (p && p.length === 2) { swapMap[p[0]] = p[1]; swapMap[p[1]] = p[0]; } });
+  }
+
+  function api(path) { return fetch(path).then(function (r) { return r.ok ? r.json() : null; }); }
+  // 강조색: '#rrggbb' + 투명도(0~100) → rgba()
+  function accentCss(hex, a) {
+    var m = /^#([0-9a-f]{6})$/i.exec(hex || ''); if (!m) m = /^#([0-9a-f]{6})$/i.exec('#ff6fae');
+    var n = parseInt(m[1], 16), al = a == null ? 100 : Math.max(0, Math.min(100, +a));
+    return 'rgba(' + (n >> 16 & 255) + ',' + (n >> 8 & 255) + ',' + (n & 255) + ',' + (al / 100) + ')';
+  }
+  function style() {
+    var s = (state && state.style) || {};
+    return {
+      accent: accentCss(s.accent, s.accentA), accentSolid: accentCss(s.accent, 100), size: +s.size || 1, holdMs: s.holdMs != null ? +s.holdMs : 0,
+      showUnmapped: !!s.showUnmapped, showArrows: true, showLabel: s.showLabel !== false, top: !!s.top,
+      numpadMove: !!s.numpadMove, swaps: Array.isArray(s.swaps) ? s.swaps : [],
+      layout: s.layout === 'row' ? 'row' : 'keyboard', ghost: s.ghost ? Math.max(0, Math.min(.6, +s.ghost || .15)) : 0
+    };
+  }
+
+  // ------------------------------------------------------------ 키보드 배열 모드
+  function buildKeyboard() {
+    var st = style();
+    buildSwapMap(st);
+    var gl = glyphs(st);
+    kb.innerHTML = ''; slots = {};
+    // 만들 칸을 먼저 고르고, 그 칸들의 바깥 크기에 맞춰 배율을 정한다 (넘버패드 칸이 없으면 넘버패드 폭은 차지하지 않음)
+    var list = layoutFor(st).filter(function (e) {
+      var def = getDef(e.id, st);
+      return def || st.showUnmapped || gl[e.id] || !preset; // 프리셋을 선택하지 않았으면 모든 키를 흰 키로 보여 준다. // 등록되지 않은 키는 자리 자체를 만들지 않음 (채팅 노출 방지, 방향키/넘버패드 이동키만 예외)
+    });
+    var W = 0, H = 0; list.forEach(function (e) { W = Math.max(W, e.x + e.w); H = Math.max(H, e.y + e.h); });
+    if (!list.length) return;
+    var availW = Math.max(100, innerWidth - 32), availH = Math.max(60, innerHeight - 32);
+    var u = Math.min(availW / W, availH / H) * Math.min(st.size, 1.0); // 소스 크기에 맞춰 자동 축소 (size 로 더 줄일 수 있음)
+    kb.style.setProperty('--u', u + 'px');
+    kb.style.width = (W * u) + 'px'; kb.style.height = (H * u) + 'px';
+    var gap = Math.max(1, u * 0.03);
+    list.forEach(function (e) {
+      var def = getDef(e.id, st);
+      var el = document.createElement('div'); el.className = 'slot';
+      var x = e.x * u, y = e.y * u, w = e.w * u - gap, h = e.h * u - gap;
+      el.style.left = x + 'px'; el.style.top = y + 'px'; el.style.width = w + 'px'; el.style.height = h + 'px';
+      if (def && def.icon) {
+        var im = document.createElement('img'); im.draggable = false; el.appendChild(im);
+        if (e.w > 1.05 || e.h > 1.05) {            // 긴 키: 아이콘이 키 모양과 안 맞으면 키캡 위에 정사각형 아이콘을 가운데에 올림
+          (function (im, el, w, h) {
+            im.onload = function () {
+              var r = im.naturalWidth / (im.naturalHeight || 1), sr = w / h;
+              if (Math.abs(r / sr - 1) > .25) {
+                el.classList.add('cap'); var side = Math.max(4, Math.min(u - gap, h, w));
+                im.style.width = side + 'px'; im.style.height = side + 'px'; im.style.objectFit = 'contain';
+              }
+            };
+          })(im, el, w, h);
+        }
+        im.src = def.icon;
+      }
+      else {
+        if (gl[e.id] && !(def && def.label)) { el.classList.add('glyph'); el.setAttribute('data-dir', DIRS[gl[e.id]]); }
+        else { el.classList.add('text'); if (!preset) el.classList.add('plain'); el.textContent = (def && def.label) ? def.label : e.label; }
+      }
+      kb.appendChild(el); slots[e.id] = { el: el, timer: null };
+    });
+  }
+  var GAP = 50;  // 같은 키를 뗐다 다시 누르면 '꺼진 상태'를 이만큼(ms) 보여 줘서 깜빡이게 함
+  function kbOn(s) { s.el.classList.add('on'); s.releasing = false; }
+  function kbDown(k) {
+    var s = slots[k]; if (!s) return; clearTimeout(s.timer);
+    var now = Date.now(), on = s.el.classList.contains('on');
+    if (on && s.releasing) {                       // 떼고 유지되는 중에 다시 누름 → 잠깐 꺼졌다가 다시 켜짐 (깜빡임)
+      s.el.classList.remove('on'); s.releasing = false; s.offAt = now;
+      s.timer = setTimeout(function () { kbOn(s); }, GAP);
+    } else if (!on && s.offAt && now - s.offAt < GAP) {   // 막 꺼진 직후에 다시 누름 → 꺼진 상태가 보이도록 남은 시간만큼 지연
+      s.timer = setTimeout(function () { kbOn(s); }, GAP - (now - s.offAt));
+    } else kbOn(s);
+  }
+  function kbOff(s) { s.el.classList.remove('on'); s.releasing = false; s.offAt = Date.now(); }
+  function kbUp(k) {
+    var s = slots[k]; if (!s) return; clearTimeout(s.timer);
+    var h = style().holdMs;
+    if (!s.el.classList.contains('on')) { s.releasing = false; return; }   // 아직 켜지기 전(깜빡임 대기 중)에 뗐다면 그냥 켰다 끔
+    if (h <= 0) { kbOff(s); return; }
+    s.releasing = true; s.timer = setTimeout(function () { kbOff(s); }, h);
+  }
+  function kbClear() { Object.keys(slots).forEach(function (k) { clearTimeout(slots[k].timer); slots[k].el.classList.remove('on'); }); }
+
+  // ------------------------------------------------------------ 한 줄 모드
+  function removeCard(k, now) {
+    var c = cards[k]; if (!c) return;
+    clearTimeout(c.timer); delete cards[k];
+    if (now) { c.el.remove(); return; }
+    c.el.classList.add('up'); setTimeout(function () { c.el.remove(); }, 260);
+  }
+  function rowClear() { Object.keys(cards).forEach(function (k) { removeCard(k, true); }); }
+  function rowDown(k) {
+    var st = style(), def = getDef(k, st), gl = glyphs(st);
+    if (!def && !st.showUnmapped && !gl[k] && preset) return;
+    removeCard(k, true);
+    var el = document.createElement('div'); el.className = 'card held' + (preset ? '' : ' plain');
+    if (def && def.icon) { var img = document.createElement('img'); img.src = def.icon; el.appendChild(img); } else { el.classList.add('textonly'); }
+    if (st.showLabel || !(def && def.icon)) {
+      var lab = document.createElement('div'); lab.className = 'k'; lab.textContent = (def && def.label) ? def.label : (gl[k] || mkoLabel(k)); el.appendChild(lab);
+    }
+    bar.appendChild(el);
+    while (bar.children.length > MAX) bar.firstChild.remove();
+    cards[k] = { el: el, timer: null };
+  }
+  function rowUp(k) { var c = cards[k]; if (!c) return; c.el.classList.remove('held'); c.timer = setTimeout(function () { removeCard(k); }, style().holdMs); }
+
+  // ------------------------------------------------------------ 공통
+  function applyStyle() {
+    var st = style(), root = document.documentElement.style;
+    buildSwapMap(st);
+    root.setProperty('--accent', st.accent); root.setProperty('--accent-solid', st.accentSolid); root.setProperty('--size', st.size); root.setProperty('--ghost', st.ghost);   // 미리보기도 방송과 똑같이: 흐리게 표시를 끄면 키를 누를 때만 보인다
+    kb.className = st.top ? 'top' : ''; bar.className = st.top ? 'top' : '';
+    kb.hidden = st.layout !== 'keyboard'; bar.hidden = st.layout !== 'row';
+    if (st.layout === 'keyboard') buildKeyboard();
+  }
+  function clearAll() { kbClear(); rowClear(); held = {}; cellCnt = {}; }
+  function loadPreset() {
+    var id = state && state.activePreset;
+    if (!id) { preset = null; presetId = null; applyStyle(); return Promise.resolve(); }
+    return api('/api/presets/' + encodeURIComponent(id)).then(function (p) { preset = p; presetId = id; applyStyle(); });
+  }
+  // 눌린 키 → 켜질 칸. 칸은 '실제로 누르는 물리 키' 위치이므로 물리 키는 그대로 자기 칸을 켠다.
+  //  - 넘버패드 이동 모드면 방향키·Home 등(논리 키)을 넘버패드의 같은 칸으로 합친다 (칸 위치는 키스왑 반영).
+  //  - 윈도우가 바꿔 보낸(주입된) 입력은 논리 키이므로 키스왑으로 물리 칸으로 되돌린다.
+  function resolveCell(k, st, inj) {
+    if (inj) k = swapMap[k] || k;
+    if (st.numpadMove) { var m = navMerge(st)[k]; if (m) k = m; }
+    return k;
+  }
+  var held = {}, cellCnt = {};     // 키 → 칸 / 칸별로 눌려 있는 키 수 (같은 칸에 여러 키가 합쳐져도 마지막 키를 뗄 때까지 유지)
+  function onDown(k, inj) {
+    var hk = (inj ? 'i:' : 'p:') + k;
+    if (!state || (!PREVIEW && !state.enabled) || held[hk] !== undefined) return;   // 제어판 미리보기는 오버레이가 꺼져 있어도 동작
+    var st = style(), c = resolveCell(k, st, inj);
+    held[hk] = c; cellCnt[c] = (cellCnt[c] || 0) + 1;
+    if (cellCnt[c] === 1) { if (st.layout === 'keyboard') kbDown(c); else rowDown(c); }
+  }
+  function onUp(k, inj) {
+    var hk = (inj ? 'i:' : 'p:') + k;
+    var c = held[hk]; if (c === undefined) return;
+    delete held[hk]; cellCnt[c]--;
+    if (cellCnt[c] <= 0) { delete cellCnt[c]; if (style().layout === 'keyboard') kbUp(c); else rowUp(c); }
+  }
+
+  // 제어판 미리보기(?preview): 게임 포커스와 상관없이, 제어판 화면에서 누른 키를 postMessage 로 받아 보여 준다
+  var PREVIEW = /[?&]preview/.test(location.search);
+  if (PREVIEW) window.addEventListener('message', function (e) {
+    if (e.origin !== location.origin || e.source !== parent) return;
+    var m = e.data; if (!m || m.t !== 'pkey' || typeof m.k !== 'string') return;
+    var on = state; if (!on) return;
+    m.d ? onDown(m.k, true) : onUp(m.k, true);       // 브라우저가 받는 키(키스왑 적용 후)이므로 '주입' 취급
+  });
+  // 미리보기 화면을 클릭하면 키보드 포커스가 이 프레임으로 오므로, 여기서 받은 키를 제어판으로 넘기고 스크롤은 막는다
+  if (PREVIEW) {
+    var SCROLLK = { ' ': 1, Space: 1, ArrowUp: 1, ArrowDown: 1, ArrowLeft: 1, ArrowRight: 1, PageUp: 1, PageDown: 1, Home: 1, End: 1 };
+    ['keydown', 'keyup'].forEach(function (type) {
+      document.addEventListener(type, function (e) {
+        if (e.ctrlKey || e.altKey || e.metaKey) return;
+        if (SCROLLK[e.code] || SCROLLK[e.key] || (/^Numpad/.test(e.code) && e.code !== 'NumpadEnter')) e.preventDefault();   // 넘버락이 꺼진 넘버패드는 key 가 방향키/PageUp 등으로 온다
+        if (e.repeat) return;
+        parent.postMessage({ t: 'pkeyraw', code: e.code, key: e.key, d: type === 'keydown' ? 1 : 0 }, location.origin);
+      });
+    });
+  }
+  var lastSig = '';
+  function connect() {
+    var ws = new WebSocket('ws://' + location.host + '/ws');
+    ws.onmessage = function (e) {
+      var m = JSON.parse(e.data);
+      if (m.t === 'state') {
+        state = m.state;
+        if (!state.enabled && !PREVIEW) clearAll();
+        var sig = JSON.stringify([state.activePreset, state.style]);
+        if (state.activePreset !== presetId) loadPreset();
+        else if (sig !== lastSig) applyStyle();
+        lastSig = sig;
+      } else if (m.t === 'presets') { loadPreset(); }
+      else if (m.t === 'key') { if (!PREVIEW) m.d ? onDown(m.k, !!m.inj) : onUp(m.k, !!m.inj); }
+      else if (m.t === 'reset') { clearAll(); }
+    };
+    ws.onclose = function () { setTimeout(connect, 1000); };
+  }
+  // 소개 페이지용 정적 시연(?static=demo.json): 서버 없이 json(스타일·프리셋·누르는 순서)만으로 실제 오버레이를 그대로 재생한다
+  var STATIC = /[?&]static=([\w.\-]+)/.exec(location.search);
+  if (STATIC) {
+    api(STATIC[1]).then(function (d) {
+      if (!d || !d.preset) return;
+      state = { enabled: true, activePreset: 'static', style: d.style || {} }; preset = d.preset; presetId = 'static'; applyStyle();
+      var seq = d.seq || [], total = d.loopMs || 6000;
+      (function round() {
+        seq.forEach(function (e) {
+          setTimeout(function () { e.keys.forEach(function (k) { onDown(k); }); }, e.at);
+          setTimeout(function () { e.keys.forEach(function (k) { onUp(k); }); }, e.at + e.dur);
+        });
+        setTimeout(function () { clearAll(); round(); }, total);
+      })();
+    });
+  } else connect();
+  window.addEventListener('resize', function () { if (style().layout === 'keyboard') buildKeyboard(); });
+
+  // 디자인 확인용: /overlay?demo 로 열면 프리셋의 키를 번갈아 누르는 모습을 보여준다 (실제 입력과 무관)
+  if (/[?&]demo/.test(location.search)) {
+    var seq = ['Q', 'ShiftL', 'Home', 'Num9', 'Up', 'Down', 'Left', 'Num6', 'End', 'Ins', 'Num.', 'PgDn'], n = 0;
+    setInterval(function () {
+      var k = seq[n++ % seq.length]; onDown(k); setTimeout(function () { onUp(k); }, 500);
+    }, 400);
+  }
+})();
+</script>
+</body>
+</html>

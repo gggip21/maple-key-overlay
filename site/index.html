@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maple Key Overlay - 방송용 키 입력 표시</title>
+<meta name="description" content="메이플스토리 방송용 키 입력 오버레이. 단축키 스크린샷을 올리면 자동으로 프리셋이 만들어지고, OBS 브라우저 소스로 바로 쓸 수 있습니다.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23ff6fae'/%3E%3Cstop offset='1' stop-color='%23a46bff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Crect x='11' y='20' width='42' height='24' rx='5' fill='none' stroke='%23fff' stroke-width='3'/%3E%3Cpath d='M18 28h4M26 28h4M34 28h4M42 28h4M20 36h24' stroke='%23fff' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+  :root { --bg:#12121a; --card:#1b1b27; --line:#2f2f46; --txt:#ececf5; --dim:#9a9ab5; --acc:#ff6fae; --acc2:#a46bff; }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { margin:0; background:var(--bg); color:var(--txt); font:16px/1.65 "Pretendard","Malgun Gothic","Segoe UI",sans-serif; }
+  a { color:var(--acc); }
+  .wrap { max-width:980px; margin:0 auto; padding:0 24px; }
+  header { position:sticky; top:0; z-index:10; background:rgba(18,18,26,.9); backdrop-filter:blur(8px); border-bottom:1px solid var(--line); }
+  header .wrap { display:flex; align-items:center; gap:18px; height:58px; }
+  .logo { display:flex; align-items:center; gap:10px; font-weight:800; margin-right:auto; }
+  .logo i { width:30px; height:30px; border-radius:9px; background:linear-gradient(135deg,var(--acc),var(--acc2)); display:grid; place-items:center; }
+  .logo svg { width:18px; height:18px; color:#fff; }
+  header a.l { color:var(--dim); text-decoration:none; font-size:14.5px; font-weight:600; }
+  header a.l:hover { color:var(--txt); }
+  .btn { display:inline-flex; align-items:center; gap:8px; padding:12px 24px; border-radius:12px; border:1px solid var(--line); background:var(--card); color:var(--txt); font:inherit; font-weight:700; text-decoration:none; cursor:pointer; }
+  .btn.primary { background:linear-gradient(135deg,var(--acc),var(--acc2)); border:0; color:#fff; box-shadow:0 8px 28px rgba(255,111,174,.28); }
+  .btn.primary:hover { filter:brightness(1.08); }
+  .btn.sm { padding:7px 16px; font-size:14px; border-radius:10px; }
+  .btn[aria-disabled=true] { opacity:.55; pointer-events:none; box-shadow:none; }
+  .hero { text-align:center; padding:84px 0 56px; background:radial-gradient(60% 60% at 50% 0%,rgba(164,107,255,.18),transparent 70%); }
+  .hero h1 { margin:0 0 14px; font-size:clamp(30px,5vw,48px); line-height:1.2; letter-spacing:-.02em; }
+  .hero h1 em { font-style:normal; background:linear-gradient(135deg,var(--acc),var(--acc2)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .hero p { margin:0 auto 28px; max-width:560px; color:var(--dim); font-size:17px; }
+  .cta { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; }
+  .meta { margin-top:14px; color:var(--dim); font-size:13.5px; }
+  .stage { position:relative; max-width:760px; height:300px; margin:44px auto 0; border-radius:16px; overflow:hidden; border:1px solid var(--line); background:linear-gradient(135deg,#1b2742,#2b1b44); box-shadow:0 20px 60px rgba(0,0,0,.45); }
+  .stage iframe { position:absolute; inset:0; width:100%; height:100%; border:0; background:transparent; pointer-events:none; }
+  .stage .tag { position:absolute; left:12px; top:10px; font-size:12px; color:var(--dim); background:rgba(15,15,22,.7); padding:3px 10px; border-radius:99px; }
+  section { padding:60px 0; }
+  section + section { border-top:1px solid var(--line); }
+  h2 { margin:0 0 8px; font-size:28px; letter-spacing:-.01em; }
+  .lead { margin:0 0 30px; color:var(--dim); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:16px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:20px 22px; }
+  .card h3 { margin:0 0 6px; font-size:17px; }
+  .card p { margin:0; color:var(--dim); font-size:14.5px; }
+  .steps { counter-reset:s; display:grid; gap:16px; padding:0; margin:0; list-style:none; }
+  .steps li { counter-increment:s; display:flex; gap:16px; align-items:flex-start; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px 22px; }
+  .steps li::before { content:counter(s); flex:none; width:32px; height:32px; border-radius:50%; display:grid; place-items:center; background:linear-gradient(135deg,var(--acc),var(--acc2)); font-weight:800; }
+  .steps b { display:block; } .steps span { color:var(--dim); font-size:14.5px; }
+  .steps .mini { display:block; margin-top:12px; width:100%; max-width:300px; border:1px solid var(--line); border-radius:10px; }
+  .shot { margin:26px auto 0; max-width:520px; border:1px solid var(--line); border-radius:14px; overflow:hidden; }
+  .shot img { display:block; width:100%; }
+  table { width:100%; border-collapse:collapse; font-size:14.5px; background:var(--card); border:1px solid var(--line); border-radius:14px; overflow:hidden; }
+  th,td { text-align:left; padding:11px 14px; border-bottom:1px solid var(--line); }
+  th { color:var(--dim); font-weight:600; } tr:last-child td { border-bottom:0; } tr.me td { color:#fff; background:rgba(255,111,174,.08); font-weight:600; }
+  tr td.ok { color:#4cd68a; font-weight:700; } tr td.mid { color:#ffc857; font-weight:700; } tr td.bad, .bad { color:#ff6b6b; font-weight:700; } .mid { color:#ffc857; font-weight:700; }
+  tr td:last-child { color:var(--dim); font-size:13.5px; font-weight:400; min-width:220px; }
+  .tblwrap { overflow-x:auto; }
+  details { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 18px; margin-bottom:10px; }
+  summary { cursor:pointer; font-weight:700; } details p { margin:10px 0 0; color:var(--dim); font-size:14.5px; }
+  .note { margin-top:20px; padding:14px 18px; border-radius:12px; background:rgba(255,193,7,.08); border:1px solid rgba(255,193,7,.3); color:#ffe08a; font-size:14.5px; }
+  footer { padding:34px 0 50px; text-align:center; color:var(--dim); font-size:13.5px; border-top:1px solid var(--line); }
+  /* 왼쪽 위 메뉴 (직업 룰렛 현황판과 같은 방식) */
+  .mbtn { position:fixed; top:0; left:0; z-index:95; width:58px; height:58px; border:0; background:rgba(40,38,52,.9); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; cursor:pointer; backdrop-filter:blur(4px); }
+  .mbtn span { display:block; width:24px; height:3px; border-radius:1px; background:#fff; }
+  .mbtn:hover { background:rgba(70,66,92,.95); }
+  .mback { position:fixed; inset:0; z-index:96; background:rgba(0,0,0,.55); }
+  .mnav { position:fixed; top:0; left:0; bottom:0; z-index:97; width:290px; max-width:84vw; background:#222; overflow:auto; box-shadow:6px 0 24px rgba(0,0,0,.5); }
+  .mnav[hidden], .mback[hidden] { display:none; }
+  .mnav .mx { position:fixed; top:0; left:min(290px,84vw); width:46px; height:46px; border:0; background:#333; cursor:pointer; }
+  .mnav .mx svg { width:20px; height:20px; fill:none; stroke:#fff; stroke-width:2.6; stroke-linecap:round; }
+  .mlogo { padding:30px 24px 22px; font-size:21px; font-weight:900; color:#fff; border-bottom:1px solid #333; }
+  .mlogo small { display:block; margin-top:4px; font-size:12px; font-weight:600; color:#7d7d86; }
+  .mgrp { display:flex; align-items:center; gap:8px; padding:14px 20px 8px; font-size:12px; font-weight:800; letter-spacing:.04em; color:#7d7d86; }
+  .mgrp img { height:16px; }
+  .mgrp.none { padding:0; border-top:1px solid #333; margin-top:10px; }
+  .mnav a { display:flex; align-items:center; gap:14px; padding:18px 20px; border-bottom:1px solid #333; color:#9a9aa4; text-decoration:none; font-weight:800; font-size:15px; line-height:1.35; }
+  .mnav a:hover { background:#2c2c30; color:#fff; } .mnav a.cur { background:#3a3a40; color:#fff; }
+  .mth { flex:none; width:46px; height:46px; border-radius:8px; background:#3b3b3f; display:grid; place-items:center; overflow:hidden; }
+  .mth img { width:30px; height:30px; filter:grayscale(1); opacity:.85; } .mnav a:hover .mth img, .mnav a.cur .mth img { filter:none; opacity:1; }
+  .mth svg { width:26px; height:26px; fill:none; stroke:#9a9aa4; stroke-width:1.8; } .mnav a:hover .mth svg, .mnav a.cur .mth svg { stroke:var(--acc); }
+  .mtx small { display:block; margin-top:3px; font-size:12px; font-weight:600; color:#7d7d86; }
+  header .logo { margin-left:50px; }
+  /* 제작 표시 */
+  .maker { display:flex; align-items:center; justify-content:center; gap:10px; flex-wrap:wrap; margin-bottom:18px; }
+  .maker .mk { font-weight:800; color:var(--txt); font-size:14px; margin-right:2px; }
+  .maker .it { display:inline-flex; align-items:center; gap:7px; padding:5px 13px; border-radius:99px; border:1px solid var(--line); background:rgba(255,255,255,.05); color:var(--txt); text-decoration:none; font-size:14px; font-weight:700; }
+  .maker a.it:hover { text-decoration:underline; } .maker .it small { color:var(--dim); font-size:12px; font-weight:700; }
+  .maker .ic { height:15px; width:auto; } .maker .ic.lf { height:20px; }
+  footer p { margin:0 0 6px; } footer a { color:var(--dim); }
+  @media (max-width:640px) { header a.l { display:none; } .hero { padding-top:56px; } }
+  @media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } }
+</style>
+</head>
+<body>
+<div class="mback" id="mBack" hidden></div>
+<nav class="mnav" id="mNav" aria-label="메뉴" hidden>
+  <button type="button" class="mx" id="mX" aria-label="메뉴 닫기"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+  <div class="mlogo">메이플 도구 모음<small>방송용 팬메이드 도구</small></div>
+  <div class="mgrp"><img src="img/leaf.png" alt="">메이플스토리</div>
+  <a href="https://gggip21.github.io/job-roulette-board/"><span class="mth"><img src="img/leaf.png" alt=""></span><span class="mtx">직업 룰렛 현황판<small>직업 투표 · 후원 집계</small></span></a>
+  <a href="./" class="cur"><span class="mth"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="3"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg></span><span class="mtx">키 입력 오버레이<small>방송용 키 입력 표시</small></span></a>
+  <div class="mgrp none"></div>
+  <a href="https://gggip21.github.io/job-roulette-board/custom.html"><span class="mth"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><path d="M17 13.5v7M13.5 17h7"/></svg></span><span class="mtx">커스텀 후원 집계 대시보드<small>내가 정한 항목으로 후원 집계</small></span></a>
+</nav>
+<header><button type="button" class="mbtn" id="mBtn" aria-label="메뉴 열기" aria-expanded="false"><span></span><span></span><span></span></button><div class="wrap">
+  <div class="logo"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="3"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg></i>Maple Key Overlay</div>
+  <a class="l" href="#features">기능</a><a class="l" href="#start">사용 방법</a><a class="l" href="#safe">안전성</a><a class="l" href="#faq">FAQ</a>
+  <a class="btn primary sm dl" href="#download">다운로드</a>
+</div></header>
+
+<main>
+<div class="hero"><div class="wrap">
+  <h1>방송에 <em>내 키 입력</em>을<br>보여주세요</h1>
+  <p>단축키 설정 화면을 캡처해 올리면 아이콘이 자동으로 정리됩니다. OBS·프릭샷 같은 방송 프로그램에 주소만 붙여넣으면 끝.</p>
+  <div class="cta"><a class="btn primary dl" id="dl" href="#download">Windows용 다운로드</a><a class="btn" href="#start">사용 방법 보기</a></div>
+  <div class="meta" id="ver">Windows 10 / 11 · 무료 · 설치 없이 바로 실행</div>
+  <div class="stage" aria-label="실제 오버레이 시연"><iframe src="demo/overlay.html?static=demo.json" title="오버레이 시연" loading="lazy" tabindex="-1"></iframe><span class="tag">방송 화면 예시</span></div>
+</div></div>
+
+<section id="features"><div class="wrap">
+  <h2>이런 걸 할 수 있어요</h2>
+  <p class="lead">필요한 기능만 담았습니다.</p>
+  <div class="grid">
+    <div class="card"><h3>스크린샷으로 프리셋 생성</h3><p>게임의 단축키 설정 화면을 붙여넣으면 키 칸과 아이콘을 자동으로 인식합니다. 인식 격자는 드래그로 미세 조정할 수 있어요.</p></div>
+    <div class="card"><h3>누른 키만 표시</h3><p>눌렀을 때만 키가 나타납니다. 강조색, 투명도, 크기, 남아 있는 시간은 제어판에서 바로 조절합니다.</p></div>
+    <div class="card"><h3>게임 창에서만 동작</h3><p>지정한 게임 창이 맨 앞일 때만 표시합니다. 다른 창에서 입력한 비밀번호나 채팅은 방송에 나오지 않습니다.</p></div>
+    <div class="card"><h3>캐릭터별 프리셋</h3><p>그룹으로 묶고 끌어서 순서를 바꿀 수 있습니다. 프리셋마다 강조색도 따로 저장됩니다.</p></div>
+    <div class="card"><h3>넘버패드 이동 · 키 스왑</h3><p>넘버패드로 이동하는 사용자와 키를 맞바꿔 쓰는 사용자도 그대로 표시할 수 있습니다.</p></div>
+    <div class="card"><h3>자동 업데이트</h3><p>오버레이가 꺼져 있을 때 새 버전을 적용합니다. 검증된 파일만 적용하고, 설정에서 끌 수 있습니다.</p></div>
+  </div>
+</div></section>
+
+<section id="start"><div class="wrap">
+  <h2>사용 방법</h2>
+  <p class="lead">처음 설정은 5분이면 됩니다.</p>
+  <ol class="steps">
+    <li><div><b>Maple Key Overlay 실행</b><span>다운로드한 파일을 실행하면 제어판이 열립니다. 이후엔 트레이 아이콘을 더블클릭하면 됩니다.</span></div></li>
+    <li><div><b>방송 프로그램에 추가</b><span><b style="display:inline">OBS</b>는 소스 + → 브라우저, <b style="display:inline">프릭샷</b>은 하단 소스 영역의 ➕ → 웹 URL 소스를 고르고, 제어판에 표시된 주소(<code>http://127.0.0.1:8765/overlay</code>)를 붙여넣습니다. 웹 주소(브라우저) 소스를 지원하는 프로그램이면 같은 방법으로 쓸 수 있습니다.</span></div></li>
+    <li><div><b>프리셋 만들기</b><span>게임에서 <b style="display:inline">Win + Shift + S</b> 로 단축키 설정 창의 키보드 부분을 드래그해 캡처하고, 제어판의 프리셋 만들기에 <b style="display:inline">Ctrl + V</b> 로 붙여넣습니다.</span></div></li>
+  </ol>
+  <div class="shot"><img src="guide.png" alt="단축키 설정 창 예시" loading="lazy"></div>
+</div></section>
+
+<section id="safe"><div class="wrap">
+  <h2>어떻게 동작하나요?</h2>
+  <p class="lead">입력을 건드리지 않고, 복사본만 받아 화면에 표시합니다.</p>
+  <div class="grid" style="margin-bottom:26px">
+    <div class="card"><h3>입력을 바꾸지 않음</h3><p>키를 만들거나 막거나 바꾸지 않습니다. 매크로 기능이 없습니다.</p></div>
+    <div class="card"><h3>게임에 접근하지 않음</h3><p>게임 메모리, 파일, 프로세스를 열지 않고 화면도 캡처하지 않습니다.</p></div>
+    <div class="card"><h3>밖으로 보내지 않음</h3><p>입력은 화면 표시에만 쓰며 저장하거나 전송하지 않습니다. 외부 통신은 새 버전 확인 하나뿐입니다.</p></div>
+  </div>
+  <div class="card" style="margin-bottom:26px"><h3>흔히 쓰는 필터키 변경 프로그램과 비슷하거나 그보다 적은 범위</h3>
+    <p>필터키 변경 프로그램도 전체화면 단축키나 백그라운드 키 감지에 같은 Raw Input 기능을 씁니다. 두 프로그램 모두 Windows 기능만 사용하고, 게임 메모리나 파일에는 접근하지 않습니다.</p></div>
+  <div class="tblwrap"><table>
+    <tr><th>방식</th><th>입력 가로채기·변경</th><th>게임 프로세스 접근</th><th>비고</th></tr>
+    <tr class="me"><td>이 키뷰어 (Raw Input)</td><td class="ok">불가</td><td class="ok">없음</td><td>입력의 복사본만 받아 표시만 합니다.</td></tr>
+    <tr><td>필터키 변경 프로그램</td><td class="ok">불가 (Windows 설정만 변경)</td><td class="mid">실행 여부 확인 정도</td><td>키 반복 속도 조절용입니다. 키 감지 방식은 같습니다.</td></tr>
+    <tr><td>키 상태 반복 조회 프로그램</td><td class="ok">불가</td><td class="ok">없음</td><td><span class="mid">쓰지 않음</span> · 조회 사이에 끝난 짧은 입력이 누락될 수 있어 빠른 연타를 정확히 보여주지 못합니다.</td></tr>
+    <tr><td>저수준 키보드 훅 프로그램</td><td class="bad">가능</td><td class="ok">없음</td><td><span class="bad">쓰지 않음</span> · 입력이 게임에 닿기 전에 가로채는 구조라 입력을 막거나 바꿀 수 있습니다.</td></tr>
+    <tr><td>게임 메모리 읽기·주입 프로그램</td><td class="bad">가능</td><td class="bad">있음</td><td><span class="bad">쓰지 않음</span> · 게임 프로세스에 직접 손대는 비인가 방식입니다.</td></tr>
+  </table></div>
+  <div class="note">이 프로그램은 팬메이드 도구이며 넥슨이 공식으로 허용한 프로그램이 아닙니다. 동작 방식을 확인한 뒤 본인 판단하에 사용해 주세요.</div>
+</div></section>
+
+<section id="download"><div class="wrap" style="text-align:center">
+  <h2>다운로드</h2>
+  <p class="lead">Windows 10 / 11 · 설치 없이 실행 · 무료</p>
+  <a class="btn primary dl" id="dl2" href="#download">최신 버전 다운로드</a>
+  <div class="meta" id="ver2">배포 준비 중입니다.</div>
+  <div class="meta">받은 파일은 Release 페이지의 SHA256 값과 비교해 확인할 수 있습니다. 소스 코드는 공개되어 있습니다.</div>
+</div></section>
+
+<section id="faq"><div class="wrap">
+  <h2>자주 묻는 질문</h2><p class="lead"></p>
+  <details><summary>왜 관리자 권한이 필요한가요?</summary><p>관리자 권한으로 실행된 게임 창의 입력도 읽으려면 같은 권한이 필요합니다. 실행할 때 확인창에서 ‘예’를 누르면 됩니다.</p></details>
+  <details><summary>키 입력이 저장되거나 전송되나요?</summary><p>아니요. 화면 표시에만 쓰고 저장하거나 보내지 않습니다. 방송 프로그램과도 이 PC 안에서만 통신합니다.</p></details>
+  <details><summary>방송 화면에 아무것도 안 보여요.</summary><p>키를 누를 때만 나타납니다. 제어판 미리보기에서 키를 눌러 보고, ‘오버레이 켜기’와 게임 창 설정을 확인해 주세요.</p></details>
+  <details><summary>게임 창은 어떻게 알아보나요?</summary><p>OBS 창 캡처와 같은 형식(<code>[프로그램.exe]: 창 이름</code>)의 목록에서 고릅니다. 다른 프로그램을 열지 않고, 창 종류만 저장하며 창 제목은 저장하지 않습니다.</p></details>
+  <details><summary>제거하려면 어떻게 하나요?</summary><p>프로그램을 종료하고 프로그램 파일과 설정 폴더(<code>%APPDATA%\MapleKeyOverlay</code>)를 삭제하면 끝입니다. 레지스트리에 남는 것은 없습니다.</p></details>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <div class="maker"><span class="mk">만든 사람</span><a class="it" href="https://www.youtube.com/@GGG-w1q9l" target="_blank" rel="noopener"><img class="ic" src="img/youtube.png" alt="유튜브"><small>유튜브</small> 콤보드레인</a><span class="it"><img class="ic lf" src="img/leaf.png" alt="메이플"><a href="https://open.kakao.com/o/syLx3Tfi" target="_blank" rel="noopener" title="카카오톡 오픈채팅"><img class="ic" src="img/kakao.png" alt="카카오톡"></a><small>메이플</small> 스카@<a href="https://open.kakao.com/o/syLx3Tfi" target="_blank" rel="noopener" title="카카오톡 오픈채팅" style="color:inherit">콤보드레인</a></span><span class="it"><small>메일</small> gggip21@gmail.com</span></div>
+  <p>메이플스토리 팬메이드 도구입니다. 넥슨의 공식 도구가 아니며, 메이플스토리와 직업 이름의 권리는 넥슨코리아에 있습니다.</p>
+  <p>© 2026 gggip21 · 방송 사용은 무료 · 코드·디자인 복사와 재배포는 허락이 필요합니다 · <a href="license.html" target="_blank">이용 조건</a></p>
+</div></footer>
+
+<script>
+  // 배포 저장소: "소유자/이름". 비워 두면 다운로드 버튼이 '준비 중'으로 표시됩니다.
+  var REPO = '';
+  var btns = [document.getElementById('dl'), document.getElementById('dl2')];
+  if (!/^[\w.-]+\/[\w.-]+$/.test(REPO)) {
+    btns.forEach(function (b) { b.setAttribute('aria-disabled', 'true'); b.textContent = '곧 공개됩니다'; b.removeAttribute('href'); });
+  } else {
+    var rel = 'https://github.com/' + REPO + '/releases/latest';
+    btns.forEach(function (b) { b.href = rel; });
+    fetch('https://api.github.com/repos/' + REPO + '/releases/latest').then(function (r) { return r.json(); }).then(function (j) {
+      if (!j || !/^v?\d+\.\d+\.\d+/.test(j.tag_name || '')) return;
+      document.getElementById('ver').textContent = j.tag_name + ' · Windows 10 / 11 · 무료 · 설치 없이 실행';
+      document.getElementById('ver2').textContent = '최신 버전 ' + j.tag_name;
+      (j.assets || []).some(function (a) {
+        if (/^MapleKeyOverlay-.*\.zip$/.test(a.name) && a.browser_download_url.indexOf('https://github.com/' + REPO + '/releases/download/') === 0) { btns.forEach(function (b) { b.href = a.browser_download_url; }); return true; }
+      });
+    }).catch(function () { });
+  }
+  (function () {
+    var b = document.getElementById('mBtn'), n = document.getElementById('mNav'), k = document.getElementById('mBack');
+    function set(o) { n.hidden = k.hidden = !o; b.setAttribute('aria-expanded', o); }
+    b.onclick = function () { set(true); }; k.onclick = document.getElementById('mX').onclick = function () { set(false); };
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') set(false); });
+  })();
+</script>
+</body>
+</html>

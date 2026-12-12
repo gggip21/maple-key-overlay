@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maple Key Overlay - 제어판</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23ff6fae'/%3E%3Cstop offset='1' stop-color='%23a46bff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='9' fill='url(%23g)'/%3E%3Cg transform='translate(6.400 6.400) scale(.8)' fill='none' stroke='%23fff' stroke-width='1.800' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2' y='6' width='20' height='12' rx='2.500'/%3E%3Cpath d='M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+  :root { --bg:#12121a; --card:#1b1b27; --card2:#222233; --line:#2f2f46; --txt:#ececf5; --dim:#9a9ab5; --acc:#ff6fae; --acc2:#ff8cc0; --ok:#4cd68a; --bad:#ff6b6b; --r:14px; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--txt); font:15px/1.55 "Pretendard","Malgun Gothic","Segoe UI",sans-serif; }
+  header { display:flex; align-items:center; gap:14px; padding:12px 28px; border-bottom:1px solid var(--line); position:sticky; top:0; background:rgba(18,18,26,.92); backdrop-filter:blur(8px); z-index:10; flex-wrap:wrap; }
+  .logo { display:flex; align-items:center; gap:10px; font-weight:800; font-size:17px; }
+  .logo i { width:30px; height:30px; border-radius:9px; background:linear-gradient(135deg,var(--acc),#a46bff); display:grid; place-items:center; font-style:normal; font-size:16px; }
+  svg.i { width:1.15em; height:1.15em; vertical-align:-.2em; flex:none; }
+  nav button svg.i { width:18px; height:18px; margin-right:4px; vertical-align:-4px; }
+  .logo i svg.i { width:18px; height:18px; color:#fff; }
+  .mode .ic svg.i { width:26px; height:26px; color:var(--acc); }
+  #drop .big svg.i { width:40px; height:40px; color:var(--acc); }
+  .swrow .arrow svg.i { width:22px; height:22px; }
+  .spacer { flex:1; }
+  .pill { padding:3px 12px; border-radius:99px; font-size:12.5px; background:#2a2a3c; color:var(--dim); display:inline-flex; align-items:center; gap:6px; }
+  .pill::before { content:""; width:7px; height:7px; border-radius:50%; background:currentColor; opacity:.8; }
+  .pill.on { background:rgba(76,214,138,.14); color:var(--ok); } .pill.off { background:rgba(255,107,107,.14); color:var(--bad); }
+  nav { display:flex; gap:4px; padding:0 28px; border-bottom:1px solid var(--line); background:var(--bg); position:sticky; top:55px; z-index:9; overflow-x:auto; }
+  nav button { background:none; border:0; border-bottom:3px solid transparent; border-radius:0; padding:12px 16px; color:var(--dim); font-size:15px; font-weight:600; white-space:nowrap; }
+  nav button:hover { color:var(--txt); background:none; } nav button.on { color:var(--txt); border-bottom-color:var(--acc); }
+  main { max-width:980px; margin:0 auto; padding:24px 28px 90px; }
+  .tab { display:none; gap:18px; } .tab.on { display:grid; }
+  section, .card { background:var(--card); border:1px solid var(--line); border-radius:var(--r); padding:20px 22px; }
+  h2 { margin:0 0 4px; font-size:17px; } h3 { margin:0 0 8px; font-size:15px; }
+  .sub { color:var(--dim); font-size:13.5px; margin:0 0 14px; }
+  .row { display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin:10px 0; }
+  .hint { color:var(--dim); font-size:13px; }
+  button, .btn { background:var(--card2); color:var(--txt); border:1px solid var(--line); border-radius:10px; padding:8px 16px; cursor:pointer; font:inherit; transition:background .12s, transform .05s; }
+  button:hover { background:#2d2d48; } button:active { transform:translateY(1px); } button:disabled { opacity:.45; cursor:default; }
+  button.primary { background:var(--acc); color:#22101a; border-color:var(--acc); font-weight:700; } button.primary:hover { background:var(--acc2); }
+  button.danger { color:var(--bad); } button.small { padding:4px 10px; font-size:13px; }
+  input[type=text], input[type=number], textarea, select { background:#0f0f16; color:var(--txt); border:1px solid var(--line); border-radius:10px; padding:8px 12px; font:inherit; }
+  input:focus, select:focus, textarea:focus { outline:2px solid rgba(255,111,174,.45); border-color:var(--acc); }
+  #swatches input[type=color] { width:28px; height:28px; padding:0; border-radius:50%; }
+  .sw { width:28px; height:28px; border-radius:50%; border:2px solid var(--line); padding:0; cursor:pointer; }
+  .sw.sel { border-color:#fff; box-shadow:0 0 0 2px var(--line); }
+  input[type=color] { width:44px; height:34px; padding:2px; border-radius:10px; background:#0f0f16; border:1px solid var(--line); cursor:pointer; }
+  textarea { width:100%; min-height:80px; font-family:Consolas,monospace; font-size:13px; }
+  code { background:#0f0f16; padding:1px 7px; border-radius:6px; font-size:12.5px; }
+  details { margin-top:14px; } summary { cursor:pointer; color:var(--dim); font-size:13.5px; } summary:hover { color:var(--txt); }
+  /* 토글 스위치 */
+  .tg { display:flex; align-items:center; gap:14px; padding:12px 0; border-top:1px solid var(--line); cursor:pointer; }
+  .tg:first-of-type { border-top:0; }
+  .tg .t { flex:1; } .tg .t b { font-weight:600; } .tg .t span { display:block; color:var(--dim); font-size:13px; }
+  .tg input { appearance:none; width:42px; height:24px; border-radius:99px; background:#33334d; position:relative; cursor:pointer; flex:none; transition:background .15s; margin:0; }
+  .tg input::after { content:""; position:absolute; left:3px; top:3px; width:18px; height:18px; border-radius:50%; background:#fff; transition:transform .15s; }
+  .tg input:checked { background:var(--acc); } .tg input:checked::after { transform:translateX(18px); }
+  .field { display:flex; align-items:center; gap:12px; padding:12px 0; border-top:1px solid var(--line); }
+  .field .t { flex:1; } .field .t b { font-weight:600; } .field .t span { display:block; color:var(--dim); font-size:13px; }
+  .field input[type=number] { width:96px; }
+  /* 모드 카드 */
+  .modes { display:grid; grid-template-columns:1fr 1fr; gap:14px; } @media (max-width:760px){ .modes{grid-template-columns:1fr;} }
+  .mode { border:2px solid var(--line); border-radius:var(--r); padding:16px 18px; cursor:pointer; display:grid; gap:4px; position:relative; transition:border-color .12s, background .12s; }
+  .mode:hover { border-color:#47476a; } .mode:has(input:checked) { border-color:var(--acc); background:rgba(255,111,174,.07); }
+  .mode input { position:absolute; opacity:0; } .mode .ic { font-size:24px; } .mode b { font-size:15.5px; } .mode span { color:var(--dim); font-size:13px; }
+  .mode:has(input:checked)::after { content:"사용 중"; position:absolute; right:14px; top:12px; font-size:12px; color:var(--acc); font-weight:700; }
+  /* 단계 */
+  .steps { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; counter-reset:s; } @media (max-width:760px){ .steps{grid-template-columns:1fr;} }
+  .step { background:var(--card2); border-radius:12px; padding:14px 16px; position:relative; counter-increment:s; }
+  .step::before { content:counter(s); display:inline-grid; place-items:center; width:24px; height:24px; border-radius:50%; background:var(--acc); color:#22101a; font-weight:800; font-size:13px; margin-bottom:6px; }
+  .step b { display:block; } .step span { color:var(--dim); font-size:13px; }
+  .urlbox { display:flex; gap:8px; align-items:center; background:#0f0f16; border:1px solid var(--line); border-radius:12px; padding:6px 6px 6px 14px; }
+  .urlbox input { flex:1; background:none; border:0; padding:6px 0; font-family:Consolas,monospace; font-size:14px; min-width:0; } .urlbox input:focus { outline:none; }
+  .log { display:flex; gap:6px; flex-wrap:wrap; min-height:28px; }
+  .chip { background:#2a2a3c; border-radius:7px; padding:2px 9px; font-size:12.5px; } .chip.d { background:var(--acc); color:#22101a; font-weight:700; }
+  [hidden] { display:none !important; }
+  #pvEmpty { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); display:flex; flex-direction:column; align-items:center; gap:12px; text-align:center; white-space:nowrap; color:var(--dim); font-weight:600; z-index:2; }
+  #pvEmpty button { flex:none; width:44px; height:44px; margin:0; border-radius:50%; padding:0; background:linear-gradient(135deg,var(--acc),#a46bff); border:0; cursor:pointer; display:grid; place-items:center; }
+  #pvEmpty button svg { display:block; }
+  /* 프리셋 만들기 안내 애니메이션 (9초 반복: 단축키 → 드래그 → 붙여넣기) */
+  .guide { border:1px solid var(--line); border-radius:14px; background:#0f0f16; padding:14px; margin:12px 0 16px; }
+  .gstage { position:relative; height:340px; display:flex; justify-content:center; border-radius:10px; overflow:hidden; background:#0b0b10; }
+  .gimg { position:relative; height:100%; aspect-ratio:869 / 769; background:url(guide.png) center/100% 100% no-repeat; overflow:hidden; }
+  .gsel { position:absolute; left:12.2%; top:22%; width:0; height:0; border:2px dashed #fff; border-radius:3px; opacity:0; box-shadow:0 0 0 999px rgba(0,0,0,.5); animation:gsel 9s infinite; }
+  .gcur { position:absolute; left:12.2%; top:22%; width:20px; height:20px; margin:-2px 0 0 -2px; opacity:0; animation:gcur 9s infinite; z-index:3; filter:drop-shadow(0 1px 2px rgba(0,0,0,.6)); }
+  .gcap { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); display:flex; align-items:center; gap:8px; padding:12px 16px; border-radius:12px; background:rgba(15,15,22,.88); border:1px solid var(--line); opacity:0; z-index:4; white-space:nowrap; font-size:13px; color:var(--dim); }
+  .gcap kbd { font:inherit; font-weight:700; color:#fff; min-width:38px; text-align:center; padding:7px 12px; border-radius:8px; background:linear-gradient(#3a3a4c,#2a2a3a); border:1px solid #555; box-shadow:0 3px 0 #1a1a24; }
+  .gcap .pl { color:var(--dim); font-weight:700; }
+  .gk1 { animation:gk1 9s infinite; } .gk3 { animation:gk3 9s infinite; }
+  .gk1 kbd { animation:gpress1 9s infinite; } .gk3 kbd { animation:gpress3 9s infinite; }
+  .gsteps { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:12px 0 0; padding:0; list-style:none; counter-reset:g; }
+  .gsteps li { counter-increment:g; padding:10px 12px; border:1px solid var(--line); border-radius:10px; font-size:13px; color:var(--dim); opacity:.55; }
+  .gsteps li::before { content:counter(g); display:inline-grid; place-items:center; width:20px; height:20px; margin-right:8px; border-radius:50%; background:var(--line); color:#fff; font-size:12px; font-weight:800; }
+  .gsteps li b { color:var(--txt); }
+  .gsteps li:nth-child(1) { animation:gs1 9s infinite; } .gsteps li:nth-child(2) { animation:gs2 9s infinite; } .gsteps li:nth-child(3) { animation:gs3 9s infinite; }
+  @keyframes gk1 { 0%{opacity:0;transform:translate(-50%,-44%)} 4%,28%{opacity:1;transform:translate(-50%,-50%)} 33%,100%{opacity:0} }
+  @keyframes gpress1 { 0%,8%{transform:none} 11%,15%{transform:translateY(3px);box-shadow:0 0 0 #1a1a24;border-color:var(--acc)} 18%,100%{transform:none} }
+  @keyframes gsel { 0%,34%{width:0;height:0;opacity:0} 35%{opacity:1;width:0;height:0} 62%{opacity:1;width:73.4%;height:31.3%} 68%{opacity:1;width:73.4%;height:31.3%} 72%,100%{opacity:0;width:73.4%;height:31.3%} }
+  @keyframes gcur { 0%,33%{opacity:0;left:12.2%;top:22%} 35%{opacity:1;left:12.2%;top:22%} 62%{opacity:1;left:85.6%;top:53.3%} 68%{opacity:1;left:85.6%;top:53.3%} 71%,100%{opacity:0;left:85.6%;top:53.3%} }
+  @keyframes gk3 { 0%,70%{opacity:0;transform:translate(-50%,-44%)} 74%,96%{opacity:1;transform:translate(-50%,-50%)} 100%{opacity:0} }
+  @keyframes gpress3 { 0%,78%{transform:none} 81%,85%{transform:translateY(3px);box-shadow:0 0 0 #1a1a24;border-color:var(--acc)} 88%,100%{transform:none} }
+  @keyframes gs1 { 0%,3%{opacity:.55;border-color:var(--line)} 6%,30%{opacity:1;border-color:var(--acc)} 34%,100%{opacity:.55;border-color:var(--line)} }
+  @keyframes gs2 { 0%,33%{opacity:.55;border-color:var(--line)} 37%,66%{opacity:1;border-color:var(--acc)} 70%,100%{opacity:.55;border-color:var(--line)} }
+  @keyframes gs3 { 0%,69%{opacity:.55;border-color:var(--line)} 73%,97%{opacity:1;border-color:var(--acc)} 100%{opacity:.55;border-color:var(--line)} }
+  @media (max-width:640px){ .gsteps{grid-template-columns:1fr;} }
+  @media (prefers-reduced-motion: reduce){ .guide *{animation:none!important} .gk1{opacity:1} }
+  .checker { border-radius:12px; height:230px; position:relative; background:repeating-conic-gradient(#2b2b33 0% 25%, #23232a 0% 50%) 50%/20px 20px; overflow:hidden; }
+  .checker iframe { position:absolute; inset:0; width:100%; height:100%; border:0; background:transparent; }
+  /* 프리셋 */
+  .dnd-ghost { opacity:.4; }
+  .gtabs button.dl, .preset.dt { box-shadow: -4px 0 0 var(--acc); } .gtabs button.dr { box-shadow: 4px 0 0 var(--acc); }
+  .preset.dt { box-shadow: 0 -4px 0 var(--acc); } .preset.db { box-shadow: 0 4px 0 var(--acc); }
+  .grip { flex:none; width:14px; height:22px; margin-left:-6px; color:var(--dim); opacity:.7; cursor:grab; background:radial-gradient(circle,currentColor 1.4px,transparent 1.6px) 0 0/7px 7px; }
+  .gtabs .gg { display:inline-block; width:8px; height:12px; margin:0 6px 0 -4px; vertical-align:-2px; opacity:.65; background:radial-gradient(circle,currentColor 1.2px,transparent 1.5px) 0 0/4px 4px; }
+  .gtabs { display:flex; gap:6px; flex-wrap:wrap; margin:0 0 12px; }
+  .gtabs button { border-radius:99px; padding:5px 14px; font-size:13.5px; }
+  .gtabs button.on { background:var(--acc); color:#22101a; border-color:var(--acc); font-weight:700; }
+  .preset select { padding:4px 8px; font-size:13px; max-width:130px; }
+  .presets { display:grid; gap:10px; }
+  .preset { display:flex; align-items:center; gap:12px; padding:12px 16px; border:2px solid var(--line); border-radius:12px; }
+  .preset.active { border-color:var(--acc); background:rgba(255,111,174,.07); }
+  .pdot { width:20px; height:20px; border-radius:50%; border:2px solid rgba(255,255,255,.55); flex:none; }
+  .preset .nm { flex:1; font-weight:600; } .preset .badge { font-size:12px; color:var(--acc); font-weight:700; }
+  #drop { border:2px dashed #45456a; border-radius:var(--r); padding:34px 20px; text-align:center; color:var(--dim); transition:all .12s; }
+  #drop .big { line-height:1; margin-bottom:6px; } #drop.over { border-color:var(--acc); color:var(--txt); background:rgba(255,111,174,.06); }
+  #stage { position:relative; display:inline-block; max-width:100%; overflow:auto; border:1px solid var(--line); border-radius:10px; }
+  #shot { display:block; image-rendering:pixelated; cursor:crosshair; }
+  #cells { display:grid; grid-template-columns:repeat(auto-fill,minmax(112px,1fr)); gap:8px; margin-top:12px; }
+  .cell { border:1px solid var(--line); border-radius:10px; padding:6px; display:grid; gap:4px; justify-items:center; background:#16161f; }
+  .cell.empty { opacity:.45; } .cell img { width:64px; height:64px; object-fit:contain; background:#fff2; border-radius:6px; image-rendering:auto; }
+  .cell .id { font-size:12px; font-weight:700; } .cell input[type=text] { width:100%; padding:2px 6px; font-size:12px; }
+  .cell label { font-size:12px; display:flex; gap:4px; align-items:center; }
+  .mini input[type=number] { width:84px; }
+  .winlist { display:grid; gap:6px; max-height:300px; overflow:auto; margin:10px 0; padding:4px; border:1px solid var(--line); border-radius:12px; background:#0f0f16; }
+  .winlist button { text-align:left; border-radius:8px; background:none; border:0; padding:8px 12px; }
+  .winlist button:hover { background:var(--card2); } .winlist button .x { color:var(--dim); font-size:12px; }
+  .swrow { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .swrow .arrow { font-size:20px; color:var(--dim); }
+  .toast { position:fixed; right:24px; bottom:24px; background:#2d2d44; border:1px solid var(--line); padding:12px 18px; border-radius:12px; opacity:0; transform:translateY(8px); transition:all .2s; pointer-events:none; z-index:50; }
+  .toast.show { opacity:1; transform:none; }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><i><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2.5"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg></i> Maple Key Overlay</div>
+  <span class="spacer"></span>
+  <span id="pConn" class="pill off">키 입력 감지 꺼짐</span>
+  <span id="pGame" class="pill">게임 창: -</span>
+  <span id="pOn" class="pill">-</span>
+</header>
+<nav id="tabs">
+  <button data-tab="home" class="on"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg> 시작하기</button>
+  <button data-tab="look"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg> 모양</button>
+  <button data-tab="keys"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2.5"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg> 키 설정</button>
+  <button data-tab="presets"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 9"/></svg> 프리셋 만들기</button>
+  <button data-tab="game"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 8h11a4.5 4.5 0 014.4 5.4l-.6 3A2.8 2.8 0 0116.700 17.700L15 15H9l-1.700 2.700A2.800 2.800 0 012.700 16.400l-.6-3A4.500 4.500 0 016.500 8z"/><path d="M8 10.500v3M6.500 12h3"/><circle cx="16" cy="11.500" r=".6"/><circle cx="18" cy="13" r=".6"/></svg> 게임 창</button>
+  <button data-tab="settings"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.400 15a1.700 1.700 0 00.300 1.800l.1.100a2 2 0 11-2.800 2.800l-.1-.1a1.700 1.700 0 00-1.800-.3 1.700 1.700 0 00-1 1.500V21a2 2 0 11-4 0v-.1a1.700 1.700 0 00-1.100-1.500 1.700 1.700 0 00-1.800.3l-.1.100a2 2 0 11-2.800-2.800l.1-.1a1.700 1.700 0 00.3-1.800 1.700 1.700 0 00-1.500-1H3a2 2 0 110-4h.1a1.700 1.700 0 001.500-1.100 1.700 1.700 0 00-.3-1.800l-.1-.1a2 2 0 112.800-2.800l.1.100a1.700 1.700 0 001.800.3H9a1.700 1.700 0 001-1.500V3a2 2 0 114 0v.1a1.700 1.700 0 001 1.500 1.700 1.700 0 001.800-.3l.1-.1a2 2 0 112.800 2.800l-.1.100a1.700 1.700 0 00-.3 1.800V9a1.700 1.700 0 001.500 1H21a2 2 0 110 4h-.1a1.700 1.700 0 00-1.500 1z"/></svg> 설정</button>
+</nav>
+<main>
+
+<!-- ================= 시작하기 ================= -->
+<div class="tab on" id="tab-home">
+  <section>
+    <h2>방송 프로그램에 추가하기</h2>
+    <p class="sub">아래 주소를 OBS·프릭샷 같은 방송 프로그램의 웹 주소 소스에 붙여넣으세요.</p>
+    <div class="urlbox"><input type="text" id="obsUrl" readonly><button class="primary" id="btnCopy">주소 복사</button></div>
+    <div class="steps" style="margin-top:16px">
+      <div class="step"><b>소스 추가</b><span>OBS: 소스 + → 브라우저 · 프릭샷: 소스 ➕ → 웹 URL</span></div>
+      <div class="step"><b>주소 붙여넣기</b><span>URL 칸에 입력, 크기는 예: 1280×400</span></div>
+      <div class="step"><b>프리셋 만들기</b><span>단축키 스크린샷을 올리면 아이콘이 자동 인식됩니다</span></div>
+    </div>
+  </section>
+  <section>
+    <label class="tg" style="padding:0;border:0"><div class="t"><b style="font-size:17px">오버레이 켜기</b><span>끄면 방송에 키가 나오지 않습니다.</span></div><input type="checkbox" id="chkEnabled"></label>
+    <h2 style="margin-top:18px">내 프리셋</h2>
+    <div class="gtabs" id="groupTabs"></div>
+    <div class="row" id="groupTools" hidden><span class="hint">이 캐릭터 그룹:</span><button class="small" id="btnGrpRename">이름 변경</button><button class="small danger" id="btnGrpDel">그룹 삭제</button><span class="hint">(프리셋은 ‘미분류’로 남음)</span></div>
+    <div class="presets" id="presetList"></div>
+    <div class="row"><button class="primary" id="btnNew">새 프리셋 만들기</button><button id="btnImport"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0l-4-4m4 4l4-4M4 20h16"/></svg> 프리셋 가져오기 (.json)</button><input type="file" id="fileImport" accept=".json" hidden></div>
+    <div class="field" style="margin-top:14px"><div class="t"><b>강조색</b><span>누른 키 테두리 색</span></div></div>
+    <div class="row" id="swatches" style="gap:8px;margin:0 0 8px;align-items:center"><input type="color" id="stAccent" title="직접 고르기"></div>
+    <div class="row" style="gap:8px;align-items:center;margin-bottom:10px">
+      <span class="hint">R</span><input type="number" id="stR" min="0" max="255" style="width:70px">
+      <span class="hint">G</span><input type="number" id="stG" min="0" max="255" style="width:70px">
+      <span class="hint">B</span><input type="number" id="stB" min="0" max="255" style="width:70px">
+      <span class="hint">투명도</span><input type="range" id="stAlphaR" min="0" max="100" style="width:120px"><input type="number" id="stAlpha" min="0" max="100" style="width:70px"><span class="hint">%</span>
+    </div>
+    <h2 style="margin-top:22px">미리보기 · 키 테스트</h2>
+    <p class="sub">이 화면을 클릭하고 키를 눌러 보세요. 방송 화면과 똑같이 눌렀을 때만 보이며, 이 화면의 입력은 방송에 나가지 않습니다.</p>
+    <div class="checker" id="pvBox"><iframe id="pvFrame" src="/overlay?preview"></iframe>
+      <div id="pvEmpty" hidden><span id="pvEmptyTxt"></span><button type="button" id="pvAdd" title="프리셋 만들기" aria-label="프리셋 만들기"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div></div>
+    <div class="row"><span class="hint">최근 입력</span><div class="log" id="log"></div></div>
+  </section>
+</div>
+
+<!-- ================= 모양 ================= -->
+<div class="tab" id="tab-look">
+  <section>
+    <h2>모양</h2>
+    <p class="sub">바꾸면 방송 화면에 바로 반영됩니다.</p>
+    <label class="tg"><div class="t"><b>키 자리 흐리게 표시</b><span>누르기 전에도 키 자리를 옅게 보여 줍니다. 끄면 키를 누를 때만 보입니다.</span></div><input type="checkbox" id="stGhostOn"></label>
+    <div class="field" id="ghostField" hidden><div class="t"><b>흐리게 표시 농도</b><span>클수록 진하게 보입니다</span></div><input type="range" id="stGhostR" min="3" max="60" style="width:140px"><input type="number" id="stGhost" min="3" max="60" style="width:70px"><span class="hint">%</span></div>
+    <div class="checker" id="ghostPv" hidden><iframe id="pvFrame2" src="/overlay?preview"></iframe></div>
+    <div class="field"><div class="t"><b>크기</b><span>1 = 소스 크기에 맞춤</span></div><input type="number" id="stSize" min="0.5" max="3" step="0.1"></div>
+    <div class="field"><div class="t"><b>불이 남아 있는 시간 (ms)</b><span>키를 뗀 뒤 켜져 있는 시간. 0 = 즉시 꺼짐</span></div><input type="number" id="stHold" min="0" max="5000" step="10"></div>
+    <div class="field"><div class="t"><b>배치</b><span>키보드 모양 / 한 줄</span></div>
+      <select id="stLayout"><option value="keyboard">키보드 배열</option><option value="row">한 줄로 쌓기</option></select></div>
+    <label class="tg"><div class="t"><b>아이콘 아래 키 이름 표시</b><span>한 줄 배치에서 아이콘 밑에 표시</span></div><input type="checkbox" id="stLabel"></label>
+    <label class="tg"><div class="t"><b>화면 위쪽에 표시</b><span>한 줄 배치에서 위쪽에 붙임</span></div><input type="checkbox" id="stTop"></label>
+  </section>
+  <section>
+    <h2>표시할 키</h2>
+    <label class="tg"><div class="t"><b>프리셋에 없는 키도 글자로 표시</b><span>끄는 걸 권장합니다. 채팅 글자가 방송에 보일 수 있습니다.</span></div><input type="checkbox" id="stUnmapped"></label>
+  </section>
+</div>
+
+<!-- ================= 키 설정 ================= -->
+<div class="tab" id="tab-keys">
+  <section>
+    <h2>넘버패드 이동 모드</h2>
+    <p class="sub">넘버패드로 이동하는 분용 배치입니다.</p>
+    <label class="tg"><div class="t"><b>넘버패드 이동 모드 사용</b><span>방향키·Home 등의 칸 자리에 넘버패드가 옵니다. 방향키 입력도 같은 칸에 표시됩니다.</span></div><input type="checkbox" id="stNumMove"></label>
+  </section>
+  <section>
+    <h2>키 바꿔 쓰기 (키스왑)</h2>
+    <p class="sub">PowerToys 등으로 키를 바꿔 쓴다면 등록하세요. 실제로 누르는 자리에 표시됩니다.</p>
+    <div class="swrow">
+      <select id="swA"></select><button id="capA" title="클릭한 뒤 키를 누르면 이 칸에 입력됩니다"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2.5"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg> <span class="lbl">키 누르기</span></button>
+      <span class="arrow"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8h13M16 4l4 4-4 4"/><path d="M17 16H4M8 12l-4 4 4 4"/></svg></span>
+      <select id="swB"></select><button id="capB" title="클릭한 뒤 키를 누르면 이 칸에 입력됩니다"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2.5"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg> <span class="lbl">키 누르기</span></button>
+      <button class="primary" id="btnSwAdd">추가</button>
+    </div>
+    <div class="hint" id="capMsg" style="margin-top:8px">‘키 누르기’ 후 바꾼 키를 누르면 입력됩니다.</div>
+    <div class="row"><span class="hint">자주 쓰는 조합</span>
+      <button class="small" id="btnSwCaps" title="Caps 를 누르면 ScrLk 칸이 켜짐">Caps ⇄ ScrLk</button>
+      <button class="small" id="btnSw25" title="넘버패드 2 와 5">Num2 ⇄ Num5</button></div>
+    <h3 style="margin-top:18px">등록된 키스왑 <span class="hint">(눌러서 삭제)</span></h3>
+    <div class="log" id="swList"></div>
+  </section>
+</div>
+
+<!-- ================= 프리셋 ================= -->
+<div class="tab" id="tab-presets">
+  <section>
+    <h2>새 프리셋 만들기</h2>
+    <p class="sub">단축키 설정 화면을 캡처해 올리면 아이콘을 자동으로 잘라 냅니다.</p>
+    <div class="guide" aria-label="프리셋 만들기 방법 안내">
+      <div class="gstage">
+        <div class="gimg"><div class="gsel"></div>
+        <svg class="gcur" viewBox="0 0 24 24"><path d="M4 2l15 9-6.500 1.500L16 20l-3 1.200-3.500-7.500L4 17z" fill="#fff" stroke="#111" stroke-width="1.200" stroke-linejoin="round"/></svg></div>
+        <div class="gcap gk1"><kbd>Win</kbd><span class="pl">+</span><kbd>Shift</kbd><span class="pl">+</span><kbd>S</kbd></div>
+        <div class="gcap gk3"><kbd>Ctrl</kbd><span class="pl">+</span><kbd>V</kbd><span style="margin-left:6px">아래 칸에 붙여넣기</span></div>
+      </div>
+      <ol class="gsteps">
+        <li><b>Win + Shift + S</b> 를 눌러 캡처 모드로</li>
+        <li>단축키 설정 창에서 <b>키보드 부분만 드래그</b>해서 캡처</li>
+        <li>이 화면에서 <b>Ctrl + V</b> 로 붙여넣기</li>
+      </ol>
+    </div>
+    <div id="drop"><div class="big"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V5m0 0l-4 4m4-4l4 4M5 20h14"/></svg></div>스크린샷을 여기로 <b>끌어다 놓기</b> · <b>Ctrl+V</b> 로 붙여넣기<br><button id="btnPick" style="margin-top:10px">파일 선택</button><input type="file" id="filePick" accept="image/*" hidden></div>
+    <div id="calibBox" hidden>
+      <div class="row" style="margin-top:16px">
+        <input type="text" id="newName" placeholder="프리셋 이름" size="28" maxlength="60">
+        <select id="newGroup" title="캐릭터 그룹"></select>
+        <button class="primary" id="btnSave">프리셋 저장</button>
+        <span class="hint">이름을 정하고 사용할 키를 확인한 뒤 저장하세요.</span>
+      </div>
+      <div class="row mini" style="margin-top:16px">
+        <span id="calibInfo" class="hint"></span>
+        <label>Esc 좌상단 X <input type="number" id="cX" step="1"></label>
+        <label>Y <input type="number" id="cY" step="1"></label>
+        <label>배율 <input type="number" id="cS" step="0.005"></label>
+        <button id="btnAuto">자동 보정 다시</button>
+      </div>
+      <div class="hint">격자가 안 맞으면 이미지 위에서 <b>격자를 끌어</b> 맞추거나 숫자를 조정하세요.</div>
+      <div id="stage" style="margin-top:10px"><canvas id="shot"></canvas></div>
+      <div class="row">
+        <button id="btnAll">전체 선택</button><button id="btnNone">전체 해제</button><button id="btnAutoSel">아이콘 있는 칸만 선택</button>
+      </div>
+      <div id="cells"></div>
+      <div class="row" style="margin-top:16px">
+        <button class="primary" id="btnSave2">프리셋 저장</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ================= 게임 창 ================= -->
+<div class="tab" id="tab-game">
+  <section>
+    <h2>언제 보여 줄까요?</h2>
+    <div class="modes">
+      <label class="mode"><input type="radio" name="mode" id="modeFocus"><span class="ic"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 8h11a4.5 4.5 0 014.4 5.4l-.6 3A2.8 2.8 0 0116.700 17.700L15 15H9l-1.700 2.700A2.800 2.800 0 012.700 16.400l-.6-3A4.500 4.500 0 016.500 8z"/><path d="M8 10.500v3M6.500 12h3"/><circle cx="16" cy="11.500" r=".6"/><circle cx="18" cy="13" r=".6"/></svg></span><b>게임 창이 앞에 있을 때만</b>
+        <span>게임 창이 앞에 있을 때만 표시합니다.</span></label>
+      <label class="mode"><input type="radio" name="mode" id="modeAlways"><span class="ic"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12c-2-2.700-3.500-4-5.500-4a4 4 0 000 8c2 0 3.500-1.300 5.500-4zm0 0c2 2.700 3.500 4 5.500 4a4 4 0 000-8c-2 0-3.500 1.300-5.500 4z"/></svg></span><b>항상 표시</b>
+        <span>앞 창을 조회하지 않고, 어떤 창에서든 표시합니다.</span></label>
+    </div>
+  </section>
+  <section id="secTarget">
+    <h2>게임 창 선택</h2>
+    <p class="sub">목록에서 게임 창을 고르세요. 창의 종류와 프로그램 이름만 저장하고, 창 제목은 저장하지 않습니다.</p>
+    <h3>선택한 게임 창</h3>
+    <div class="log" id="targetList"></div>
+    <div class="row"><button class="primary" id="btnWinRefresh">창 목록 불러오기</button><span class="hint">게임 실행 후 눌러 주세요.</span></div>
+    <div id="winList" class="winlist" hidden></div>
+    <div class="hint">창 제목이 보이니 방송에 이 화면이 나오지 않게 주의하세요.</div>
+  </section>
+</div>
+
+<div class="tab" id="tab-settings">
+  <section>
+    <h2>프로그램 업데이트</h2>
+    <label class="tg"><div class="t"><b>자동 업데이트</b><span>새 버전을 받아 두었다가 오버레이를 끄면 적용하고 재시작합니다. 끄면 아무것도 확인하지 않습니다.</span></div><input type="checkbox" id="chkAutoUpd"></label>
+    <div class="row"><span class="hint" id="updInfo"></span></div>
+    <div class="row"><button id="btnUpdCheck">지금 확인</button><button id="btnUpdApply" hidden>지금 적용(재시작)</button><a id="updLink" class="hint" href="#" target="_blank" rel="noopener" hidden>다운로드 페이지 열기</a></div>
+  </section>
+</div>
+
+</main>
+<div class="toast" id="toast"></div>
+
+<script src="keys.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var state = null, presets = [], ws = null;
+
+  // 탭
+  function showTab(name) {
+    var ok = false;
+    document.querySelectorAll('#tabs button').forEach(function (b) { var on = b.getAttribute('data-tab') === name; b.classList.toggle('on', on); if (on) ok = true; });
+    if (!ok) name = 'home';
+    document.querySelectorAll('.tab').forEach(function (t) { t.classList.toggle('on', t.id === 'tab-' + name); });
+    try { history.replaceState(null, '', '#' + name); } catch (e) { }
+  }
+  $('btnSave2').onclick = function () { $('btnSave').click(); };
+  $('btnNew').onclick = function () { showTab('presets'); window.scrollTo(0, 0); };
+  document.querySelectorAll('#tabs button').forEach(function (b) { b.onclick = function () { showTab(b.getAttribute('data-tab')); }; });
+  showTab((location.hash || '').slice(1));
+
+  function toast(t) { var e = $('toast'); e.textContent = t; e.classList.add('show'); setTimeout(function () { e.classList.remove('show'); }, 2200); }
+  function api(method, path, body) {
+    var opt = { method: method, headers: { 'X-MKO': '1' } };
+    if (body !== undefined) { opt.body = typeof body === 'string' ? body : JSON.stringify(body); opt.headers['Content-Type'] = 'application/json'; }
+    return fetch(path, opt).then(function (r) { if (!r.ok) throw new Error(path + ' ' + r.status); return r.headers.get('content-type').indexOf('json') >= 0 ? r.json() : r.text(); });
+  }
+  function patchState(p) { return api('POST', '/api/state', p).then(function (s) { state = s; renderState(); }); }
+
+  // ------------------------------------------------------------ 상태 / 연결
+  function setPill(el, cls, txt) { el.className = 'pill ' + cls; el.textContent = txt; }
+  // 프리셋이 선택되지 않았으면 미리보기 가운데에 안내 + 만들기 버튼
+  function updatePvEmpty() {
+    var none = !state || !state.activePreset;
+    $('pvEmpty').hidden = !none;
+    $('pvEmptyTxt').textContent = presets.length ? '선택된 프리셋이 없습니다' : '아직 프리셋 설정이 없습니다';
+  }
+  $('pvAdd').onclick = function () { showTab('presets'); window.scrollTo(0, 0); };
+  function renderState() {
+    if (!state) return;
+    updatePvEmpty();
+    var up = state.update || {};
+    $('chkAutoUpd').checked = state.autoUpdate !== false;
+    $('updInfo').textContent = '현재 버전 ' + (up.version || '?') + (up.configured ? ' · ' + (up.status || '') : ' · 개발용 빌드(업데이트 서버 미설정)');
+    $('btnUpdCheck').disabled = !up.configured; $('btnUpdApply').hidden = !up.pending;
+    $('updLink').hidden = !(up.configured && up.url); if (up.url) $('updLink').href = up.url;
+    $('chkEnabled').checked = state.enabled; $('modeFocus').checked = state.gate; $('modeAlways').checked = !state.gate;
+    $('secTarget').style.opacity = state.gate ? 1 : .5;
+    renderTargets();
+    var st = state.style || {};
+    showAccent(/^#[0-9a-f]{6}$/i.test(st.accent || '') ? st.accent : '#ff6fae', clampA(st.accentA == null ? 100 : st.accentA)); $('stSize').value = st.size || 1; $('stHold').value = st.holdMs != null ? st.holdMs : 0;
+    $('stLayout').value = st.layout === 'row' ? 'row' : 'keyboard'; var gp = Math.round((+st.ghost || 0) * 100); $('stGhostOn').checked = gp > 0; if (gp > 0) $('stGhost').value = $('stGhostR').value = gp; else if (!$('stGhost').value) $('stGhost').value = $('stGhostR').value = 15; setGhostUi(gp > 0);
+    $('stNumMove').checked = !!st.numpadMove;    swaps = Array.isArray(st.swaps) ? st.swaps : []; renderSwaps();
+    $('stLabel').checked = st.showLabel !== false; $('stUnmapped').checked = !!st.showUnmapped; $('stTop').checked = !!st.top;
+    setPill($('pOn'), state.enabled ? 'on' : 'off', state.enabled ? '오버레이 켜짐' : '오버레이 꺼짐');
+    setPill($('pGame'), state.gameFocused ? 'on' : '', state.gate ? (state.gameFocused ? '게임 창: 포커스' : '게임 창: 대기') : '항상 표시 모드');
+    $('obsUrl').value = location.origin + '/overlay';
+    renderPresets();
+  }
+  function connect() {
+    ws = new WebSocket('ws://' + location.host + '/ws');
+    ws.onopen = function () { setPill($('pConn'), 'on', '키 입력 감지 켜짐'); };
+    ws.onclose = function () { setPill($('pConn'), 'off', '키 입력 감지 꺼짐'); setTimeout(connect, 1500); };
+    ws.onmessage = function (e) {
+      var m = JSON.parse(e.data);
+      if (m.t === 'state') { state = m.state; renderState(); }
+      else if (m.t === 'focus') { if (state) { state.gameFocused = m.v; renderState(); } }
+      else if (m.t === 'presets') { loadPresets(); }
+      else if (m.t === 'key') {
+        var c = document.createElement('span'); c.className = 'chip' + (m.d ? ' d' : ''); c.textContent = (m.d ? '▼ ' : '▲ ') + mkoLabel(m.k) + (m.inj ? ' (주입)' : '');
+        var log = $('log'); log.appendChild(c); while (log.children.length > 14) log.firstChild.remove();
+      }
+    };
+  }
+
+  // ------------------------------------------------------------ 설정 컨트롤
+  $('chkAutoUpd').onchange = function () { patchState({ autoUpdate: this.checked }); };
+  $('btnUpdCheck').onclick = function () { api('POST', '/api/update/check', {}).then(function (s) { state = s; renderState(); }); };
+  $('btnUpdApply').onclick = function () { if (confirm('지금 재시작해서 업데이트를 적용할까요? 오버레이가 잠깐 꺼집니다.')) api('POST', '/api/update/apply', {}); };
+  $('chkEnabled').onchange =function () { patchState({ enabled: this.checked }); };
+  $('modeFocus').onchange =function () { if (this.checked) patchState({ gate: true }); };
+  $('modeAlways').onchange = function () { if (this.checked) patchState({ gate: false }); };
+  $('btnCopy').onclick = function () { navigator.clipboard.writeText($('obsUrl').value).then(function () { toast('복사했습니다'); }); };
+  // 게임 창 선택: 규칙은 "win:클래스명|exe" 로 저장
+  function ruleLabel(r) {
+    var m = /^win:([^|]*)\|?(.*)$/i.exec(r);
+    if (m) return (m[2] ? '[' + m[2] + ']' : '[exe 미지정]') + ' · ' + m[1];
+    m = /^class:(.*)$/i.exec(r);
+    return m ? '[exe 미지정] · ' + m[1] : r;
+  }
+  function renderTargets() {
+    var box = $('targetList'); box.innerHTML = '';
+    var list = (state && state.matchers) || [];
+    if (!list.length) { box.innerHTML = '<span class="hint">아직 선택한 창이 없습니다. 아래에서 불러와 고르세요.</span>'; return; }
+    list.forEach(function (r, i) {
+      var c = document.createElement('span'); c.className = 'chip'; c.style.cursor = 'pointer'; c.title = '클릭해서 삭제';
+      c.textContent = ruleLabel(r) + '  ✕';
+      c.onclick = function () { var n = list.slice(); n.splice(i, 1); patchState({ matchers: n }); };
+      box.appendChild(c);
+    });
+  }
+  $('btnWinRefresh').onclick = function () {
+    api('GET', '/api/windows').then(function (arr) {
+      var box = $('winList'); box.innerHTML = ''; box.hidden = false;
+      if (!arr.length) { box.innerHTML = '<div class="hint" style="padding:8px">표시할 창이 없습니다.</div>'; return; }
+      arr.forEach(function (w) {
+        var b = document.createElement('button');
+        b.innerHTML = ''; var t = document.createElement('span'); t.textContent = '[' + (w.exe || '?') + ']: ' + w.title;
+        var x = document.createElement('div'); x.className = 'x'; x.textContent = '클래스: ' + w.cls;
+        b.appendChild(t); b.appendChild(x);
+        b.onclick = function () {
+          var rule = 'win:' + w.cls + '|' + w.exe, cur = ((state && state.matchers) || []).slice();
+          if (cur.indexOf(rule) < 0) cur.push(rule);
+          patchState({ matchers: cur }).then(function () { toast('게임 창을 추가했습니다'); box.hidden = true; });
+        };
+        box.appendChild(b);
+      });
+    }).catch(function () { toast('창 목록을 불러오지 못했습니다'); });
+  };
+  function saveStyle() {
+    patchState({ style: { accent: $('stAccent').value, accentA: clampA($('stAlpha').value), size: +$('stSize').value || 1, holdMs: +$('stHold').value || 0,
+      showLabel: $('stLabel').checked, showUnmapped: $('stUnmapped').checked, top: $('stTop').checked,
+      numpadMove: $('stNumMove').checked, swaps: swaps,
+      layout: $('stLayout').value, ghost: $('stGhostOn').checked ? Math.max(3, Math.min(60, parseInt($('stGhost').value, 10) || 15)) / 100 : 0 } });
+  }
+  ['stSize', 'stHold', 'stLabel', 'stUnmapped', 'stTop', 'stLayout', 'stNumMove'].forEach(function (id) { $(id).onchange = saveStyle; });
+  // 흐리게 표시를 켰을 때만 농도 슬라이더와 미리보기를 보여 준다 (숨겨져 있다 나타나면 미리보기 크기를 다시 계산)
+  function setGhostUi(on) {
+    var was = !$('ghostPv').hidden; $('ghostField').hidden = $('ghostPv').hidden = !on;
+    if (on && !was) setTimeout(function () { try { $('pvFrame2').contentWindow.dispatchEvent(new Event('resize')); } catch (e) { } }, 50);
+  }
+  $('stGhostR').oninput = function () { $('stGhost').value = this.value; };
+  $('stGhostR').onchange = function () { $('stGhost').value = this.value; saveStyle(); };
+  $('stGhostOn').onchange = function () { setGhostUi(this.checked); saveStyle(); };
+  $('stGhost').onchange = function () { var v = Math.max(3, Math.min(60, parseInt(this.value, 10) || 15)); this.value = $('stGhostR').value = v; saveStyle(); };
+
+  // 강조색을 바꾸면 사용 중인 프리셋에도 함께 저장
+  function accentChanged() {
+    saveStyle();
+    var id = state && state.activePreset; if (!id) return;
+    var hex = $('stAccent').value, al = clampA($('stAlpha').value);
+    var p = presets.filter(function (x) { return x.id === id; })[0]; if (p) { p.accent = hex; p.accentA = al; renderPresets(); }
+    mutatePreset(id, function (j) { j.accent = hex; j.accentA = al; });
+  }
+  // 프리셋 적용: 프리셋에 저장된 강조색이 있으면 함께 적용
+  function activate(id) {
+    var p = presets.filter(function (x) { return x.id === id; })[0];
+    var patch = { activePreset: id };
+    if (p && p.accent && state) { var st = {}; for (var k in (state.style || {})) st[k] = state.style[k]; st.accent = p.accent; st.accentA = p.accentA == null ? 100 : p.accentA; patch.style = st; }
+    return patchState(patch);
+  }
+  function rgbaOf(hex, a) {
+    var n = parseInt(hex.slice(1), 16); return 'rgba(' + (n >> 16 & 255) + ',' + (n >> 8 & 255) + ',' + (n & 255) + ',' + (a == null ? 1 : a / 100) + ')';
+  }
+  // 강조색: 색상 선택 / RGB / 투명도 / 자주 쓰는 색
+  function clampA(v) { v = parseInt(v, 10); return isNaN(v) ? 100 : Math.max(0, Math.min(100, v)); }
+  function c255(v) { v = parseInt(v, 10); return isNaN(v) ? 0 : Math.max(0, Math.min(255, v)); }
+  function hex2(n) { return (n < 16 ? '0' : '') + n.toString(16); }
+  function showAccent(hex, a) {
+    var n = parseInt(hex.slice(1), 16);
+    $('stAccent').value = hex; $('stR').value = n >> 16 & 255; $('stG').value = n >> 8 & 255; $('stB').value = n & 255;
+    $('stAlpha').value = a; $('stAlphaR').value = a;
+    var sw = document.querySelectorAll('#swatches .sw');
+    for (var i = 0; i < sw.length; i++) sw[i].classList.toggle('sel', sw[i].dataset.c === hex.toLowerCase());
+  }
+  var ACCENTS = ['#ff6fae', '#ff4d4d', '#ff9f43', '#ffd93d', '#6bcb77', '#2ee6c8', '#4dc3ff', '#4d7cff', '#a66bff', '#ffffff'];
+  ACCENTS.forEach(function (c) {
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'sw'; b.dataset.c = c.toLowerCase(); b.title = c;
+    b.style.background = c; b.onclick = function () { showAccent(c, clampA($('stAlpha').value)); accentChanged(); };
+    $('swatches').insertBefore(b, $('stAccent'));   // 직접 고르기 버튼은 맨 끝
+  });
+  $('stAccent').oninput = $('stAccent').onchange = function () { showAccent(this.value, clampA($('stAlpha').value)); accentChanged(); };
+  ['stR', 'stG', 'stB'].forEach(function (id) {
+    $(id).onchange = function () {
+      showAccent('#' + hex2(c255($('stR').value)) + hex2(c255($('stG').value)) + hex2(c255($('stB').value)), clampA($('stAlpha').value)); accentChanged();
+    };
+  });
+  $('stAlphaR').oninput = function () { $('stAlpha').value = this.value; };
+  $('stAlphaR').onchange = function () { showAccent($('stAccent').value, clampA(this.value)); accentChanged(); };
+  $('stAlpha').onchange = function () { showAccent($('stAccent').value, clampA(this.value)); accentChanged(); };
+
+  // 키스왑 표시: 물리 키 A <-> B 칸을 서로 바꿔서 켠다
+  var swaps = [];
+  [$('swA'), $('swB')].forEach(function (sel) {
+    MKO_LAYOUT.forEach(function (e) { var o = document.createElement('option'); o.value = e.id; o.textContent = e.id; sel.appendChild(o); });
+  });
+  $('swA').value = 'Caps'; $('swB').value = 'ScrLk';
+  function renderSwaps() {
+    var box = $('swList'); box.innerHTML = '';
+    if (!swaps.length) { box.innerHTML = '<span class="hint">설정된 키스왑 없음</span>'; return; }
+    swaps.forEach(function (p, i) {
+      var c = document.createElement('span'); c.className = 'chip'; c.textContent = p[0] + ' ↔ ' + p[1] + '  ✕'; c.style.cursor = 'pointer'; c.title = '클릭해서 삭제';
+      c.onclick = function () { swaps.splice(i, 1); saveStyle(); };
+      box.appendChild(c);
+    });
+  }
+  function addSwap(a, b) {
+    if (a === b) { toast('서로 다른 키를 고르세요'); return; }
+    var dup = swaps.some(function (p) { return (p[0] === a && p[1] === b) || (p[0] === b && p[1] === a); });
+    if (!dup) swaps.push([a, b]);
+    saveStyle();
+  }
+  // ---- 키스왑 키 지정: '⌨ 키 누르기'를 누른 뒤 실제 키를 누르면 해당 칸에 입력 ----
+  // (서로 맞바꾸는 쌍이라 어느 쪽 키를 눌러도 같은 쌍이 됩니다. 브라우저가 받는 키를 쓰므로 표시 모드와 무관하게 동작합니다.)
+  var CODE_MAP = { Minus: '-', Equal: '=', BracketLeft: '[', BracketRight: ']', Backslash: '\\', Semicolon: ';', Quote: "'", Backquote: '`',
+    Comma: ',', Period: '.', Slash: '/', Space: 'Space', Enter: 'Enter', Tab: 'Tab', Backspace: 'Backspace', Escape: 'Esc', CapsLock: 'Caps',
+    ShiftLeft: 'ShiftL', ShiftRight: 'ShiftR', ControlLeft: 'CtrlL', ControlRight: 'CtrlR', AltLeft: 'AltL', AltRight: 'AltR',
+    MetaLeft: 'WinL', MetaRight: 'WinR', ContextMenu: 'Menu', Insert: 'Ins', Delete: 'Del', Home: 'Home', End: 'End', PageUp: 'PgUp', PageDown: 'PgDn',
+    ArrowUp: 'Up', ArrowDown: 'Down', ArrowLeft: 'Left', ArrowRight: 'Right', PrintScreen: 'PrtSc', ScrollLock: 'ScrLk', Pause: 'Pause',
+    NumLock: 'NumLock', NumpadDecimal: 'Num.', NumpadAdd: 'Num+', NumpadSubtract: 'Num-', NumpadMultiply: 'Num*', NumpadDivide: 'Num/', NumpadEnter: 'NumEnter', Lang1: 'Hangul', Lang2: 'Hanja' };
+  function codeToId(code) {
+    if (/^Key[A-Z]$/.test(code)) return code.charAt(3);
+    if (/^Digit[0-9]$/.test(code)) return code.charAt(5);
+    if (/^F([1-9]|1[0-2])$/.test(code)) return code;
+    if (/^Numpad[0-9]$/.test(code)) return 'Num' + code.charAt(6);
+    return CODE_MAP[code] || null;
+  }
+  var capTarget = null;   // { sel, btn }
+  function endCapture() { if (capTarget) { capTarget.btn.querySelector('.lbl').textContent = '키 누르기'; capTarget.btn.classList.remove('primary'); capTarget = null; } }
+  function startCapture(sel, btn) {
+    if (capTarget && capTarget.btn === btn) { endCapture(); $('capMsg').textContent = '취소했습니다.'; return; }
+    endCapture();
+    capTarget = { sel: sel, btn: btn }; btn.querySelector('.lbl').textContent = '키를 누르세요…'; btn.classList.add('primary');
+    $('capMsg').textContent = '바꿔 쓰는 키를 지금 눌러 주세요 (다시 클릭하면 취소).';
+  }
+  $('capA').onclick = function () { startCapture($('swA'), this); };
+  $('capB').onclick = function () { startCapture($('swB'), this); };
+  document.addEventListener('keydown', function (e) {
+    if (!capTarget) return;
+    e.preventDefault(); e.stopPropagation(); if (e.repeat) return;
+    var id = codeToId(e.code);
+    if (!id) { $('capMsg').textContent = '이 키(' + e.code + ')는 지정할 수 없습니다. 목록에서 골라 주세요.'; return; }
+    capTarget.sel.value = id;
+    $('capMsg').textContent = '입력됨: ' + mkoLabel(id) + ' — 두 칸이 모두 정해지면 ‘서로 바꾸기 추가’를 누르세요.';
+    endCapture();
+  }, true);
+  window.mkoDebug = { codeToId: codeToId };
+  $('btnSwAdd').onclick = function () { addSwap($('swA').value, $('swB').value); };
+  $('btnSwCaps').onclick = function () { addSwap('Caps', 'ScrLk'); };
+  $('btnSw25').onclick = function () { addSwap('Num2', 'Num5'); };
+
+  // ------------------------------------------------------------ 프리셋 목록
+  function loadPresets() { return api('GET', '/api/presets').then(function (l) { presets = sortByOrder(l, getOrder('mko.presetOrder'), function (p) { return p.id; }); renderPresets(); }); }
+  // ---- 캐릭터 그룹 (프리셋 파일의 group 필드. 비어 있는 그룹은 이 브라우저에만 기억)
+  var curGroup = (function () { try { return localStorage.getItem('mko.curGroup') || '*'; } catch (e) { return '*'; } })();
+  function extraGroups() { try { return JSON.parse(localStorage.getItem('mko.groups') || '[]'); } catch (e) { return []; } }
+  function saveExtra(l) { try { localStorage.setItem('mko.groups', JSON.stringify(l)); } catch (e) { } }
+  // 순서(드래그로 바꾼 것)는 이 브라우저에 저장
+  function getOrder(key) { try { return JSON.parse(localStorage.getItem(key) || '[]'); } catch (e) { return []; } }
+  function setOrder(key, l) { try { localStorage.setItem(key, JSON.stringify(l)); } catch (e) { } }
+  function sortByOrder(list, order, keyOf) {
+    return list.map(function (v, i) { var k = order.indexOf(keyOf(v)); return { v: v, i: i, k: k < 0 ? 1e9 : k }; })
+      .sort(function (a, b) { return a.k - b.k || a.i - b.i; }).map(function (x) { return x.v; });
+  }
+  function groupList() {
+    var out = []; function add(g) { if (g && out.indexOf(g) < 0) out.push(g); }
+    extraGroups().forEach(add); presets.forEach(function (p) { add(p.group); });
+    return sortByOrder(out, getOrder('mko.groupOrder'), function (g) { return g; });
+  }
+  // 끌어서 순서 바꾸기 (마우스/펜 이벤트로 직접 구현: 위·아래, 좌·우 어느 방향이든 같은 방식으로 동작)
+  //  놓은 위치와 가장 가까운 같은 종류의 항목을 찾아 그 앞/뒤에 넣는다.
+  function makeSortable(el, kind, key, horizontal, onDrop) {
+    el.setAttribute('data-sort', kind); el.setAttribute('data-key', key);
+    el.addEventListener('pointerdown', function (e) {
+      if (e.button !== 0 || e.target.closest('select, input, textarea, a') || (kind === 'preset' && e.target.closest('button'))) return;
+      var sx = e.clientX, sy = e.clientY, moving = false, target = null, after = false;
+      function pick(x, y) {
+        var best = null, bd = 1e9;
+        Array.prototype.forEach.call(el.parentNode.querySelectorAll('[data-sort="' + kind + '"]'), function (n) {
+          if (n === el) return;
+          var r = n.getBoundingClientRect(), c = horizontal ? r.left + r.width / 2 : r.top + r.height / 2, d = Math.abs((horizontal ? x : y) - c);
+          if (d < bd) { bd = d; best = n; }
+        });
+        target = best;
+        if (best) { var r2 = best.getBoundingClientRect(); after = horizontal ? x > r2.left + r2.width / 2 : y > r2.top + r2.height / 2; }
+      }
+      function mark() {
+        clearDnd(el);
+        if (target) target.classList.add(horizontal ? (after ? 'dr' : 'dl') : (after ? 'db' : 'dt'));
+      }
+      function move(ev) {
+        if (!moving) {
+          if (Math.abs(ev.clientX - sx) + Math.abs(ev.clientY - sy) < 6) return;
+          moving = true; el.classList.add('dnd-ghost'); document.body.style.userSelect = 'none';
+        }
+        pick(ev.clientX, ev.clientY); mark();
+      }
+      function up() {
+        document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', up); document.removeEventListener('pointercancel', up);
+        document.body.style.userSelect = '';
+        if (!moving) return;
+        // 끌고 난 뒤에 따라오는 click(프리셋 적용·탭 전환)은 무시
+        var stop = function (ev) { ev.stopPropagation(); ev.preventDefault(); };
+        el.addEventListener('click', stop, { capture: true, once: true }); setTimeout(function () { el.removeEventListener('click', stop, true); }, 0);
+        clearDnd();
+        if (target) onDrop(key, target.getAttribute('data-key'), after);
+      }
+      document.addEventListener('pointermove', move); document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up);
+    });
+  }
+  function clearDnd(except) {
+    document.querySelectorAll('.dl,.dr,.dt,.db,.dnd-ghost').forEach(function (n) { if (n !== except) n.classList.remove('dl', 'dr', 'dt', 'db', 'dnd-ghost'); });
+  }
+  function moveKey(list, from, to, after) {
+    var l = list.filter(function (k) { return k !== from; }), i = l.indexOf(to);
+    l.splice(i < 0 ? l.length : i + (after ? 1 : 0), 0, from); return l;
+  }
+  function lastMap() { try { return JSON.parse(localStorage.getItem('mko.lastByGroup') || '{}'); } catch (e) { return {}; } }
+  function rememberActive() {
+    if (!state || !state.activePreset) return;
+    var p = presets.filter(function (x) { return x.id === state.activePreset; })[0]; if (!p) return;
+    var m = lastMap(); m[p.group || ''] = p.id; try { localStorage.setItem('mko.lastByGroup', JSON.stringify(m)); } catch (e) { }
+  }
+  // 캐릭터 탭을 누르면 그 캐릭터에서 마지막으로 쓴 프리셋(없으면 첫 프리셋)을 바로 적용
+  function setGroupView(g) {
+    curGroup = g; try { localStorage.setItem('mko.curGroup', g); } catch (e) { }
+    renderPresets();
+    if (g === '*') return;
+    var inGroup = presets.filter(function (p) { return (p.group || '') === g; });
+    if (!inGroup.length) return;
+    var last = lastMap()[g], pick = inGroup.filter(function (p) { return p.id === last; })[0] || inGroup[0];
+    if (!state || state.activePreset !== pick.id) activate(pick.id).then(function () { toast('\u0027' + pick.name + '\u0027 프리셋을 적용했습니다'); });
+  }
+  function mutatePreset(id, fn) { return api('GET', '/api/presets/' + id).then(function (j) { fn(j); return api('PUT', '/api/presets/' + id, j); }); }
+  function askGroup() { var n = (prompt('캐릭터 그룹 이름을 입력하세요 (예: 아란)') || '').trim().slice(0, 30); return n; }
+  function groupSelect(value, onchange) {
+    var sel = document.createElement('select');
+    var o0 = document.createElement('option'); o0.value = ''; o0.textContent = '미분류'; sel.appendChild(o0);
+    groupList().forEach(function (g) { var o = document.createElement('option'); o.value = g; o.textContent = g; sel.appendChild(o); });
+    var on = document.createElement('option'); on.value = '__new'; on.textContent = '＋ 새 그룹…'; sel.appendChild(on);
+    sel.value = value || ''; sel.onchange = function () { onchange(sel); }; return sel;
+  }
+  function renderGroupUi() {
+    var gs = groupList(), tabs = $('groupTabs'); tabs.innerHTML = '';
+    if (curGroup !== '*' && curGroup !== '' && gs.indexOf(curGroup) < 0) curGroup = '*';
+    function tab(label, val, sortable) {
+      var b = document.createElement('button'); if (sortable) { var gg = document.createElement('span'); gg.className = 'gg'; b.appendChild(gg); } b.appendChild(document.createTextNode(label)); if (curGroup === val) b.className = 'on'; b.onclick = function () { setGroupView(val); };
+      if (sortable) { b.title = '끌어서 순서 바꾸기'; makeSortable(b, 'group', val, true, function (from, to, after) { setOrder('mko.groupOrder', moveKey(groupList(), from, to, after)); renderGroupUi(); }); }
+      tabs.appendChild(b);
+    }
+    tab('전체', '*'); gs.forEach(function (g) { tab(g, g, true); });
+    if (gs.length && presets.some(function (p) { return !p.group; })) tab('미분류', '');
+    var add = document.createElement('button'); add.textContent = '＋ 캐릭터 추가'; add.onclick = function () {
+      var n = askGroup(); if (!n) return; var l = extraGroups(); if (l.indexOf(n) < 0) l.push(n); saveExtra(l); setGroupView(n);
+    }; tabs.appendChild(add);
+    $('groupTools').hidden = !(curGroup && curGroup !== '*');
+    // 만들기 화면의 그룹 선택
+    var ng = $('newGroup'), keep = ng.value; ng.innerHTML = '';
+    var o0 = document.createElement('option'); o0.value = ''; o0.textContent = '미분류'; ng.appendChild(o0);
+    gs.forEach(function (g) { var o = document.createElement('option'); o.value = g; o.textContent = g; ng.appendChild(o); });
+    var on = document.createElement('option'); on.value = '__new'; on.textContent = '＋ 새 그룹…'; ng.appendChild(on);
+    ng.value = (keep && ng.querySelector('option[value="' + keep.replace(/"/g, '') + '"]')) ? keep : (curGroup && curGroup !== '*' ? curGroup : '');
+  }
+  $('newGroup').onchange = function () {
+    if (this.value !== '__new') return;
+    var n = askGroup(); if (!n) { this.value = ''; return; }
+    var l = extraGroups(); if (l.indexOf(n) < 0) l.push(n); saveExtra(l); renderGroupUi(); $('newGroup').value = n;
+  };
+  $('btnGrpRename').onclick = function () {
+    var old = curGroup, n = askGroup(); if (!n || n === old) return;
+    var l = extraGroups().map(function (g) { return g === old ? n : g; }); saveExtra(l); setOrder('mko.groupOrder', getOrder('mko.groupOrder').map(function (g) { return g === old ? n : g; }));
+    Promise.all(presets.filter(function (p) { return p.group === old; }).map(function (p) { return mutatePreset(p.id, function (j) { j.group = n; }); }))
+      .then(function () { curGroup = n; try { localStorage.setItem('mko.curGroup', n); } catch (e) { } toast('그룹 이름을 바꿨습니다'); return loadPresets(); });
+  };
+  $('btnGrpDel').onclick = function () {
+    var g = curGroup; if (!confirm('"' + g + '" 그룹을 삭제할까요? 프리셋은 ‘미분류’로 남습니다.')) return;
+    saveExtra(extraGroups().filter(function (x) { return x !== g; }));
+    Promise.all(presets.filter(function (p) { return p.group === g; }).map(function (p) { return mutatePreset(p.id, function (j) { j.group = ''; }); }))
+      .then(function () { curGroup = '*'; try { localStorage.setItem('mko.curGroup', '*'); } catch (e) { } toast('그룹을 삭제했습니다'); return loadPresets(); });
+  };
+
+  function renderPresets() {
+    updatePvEmpty();
+    rememberActive();
+    renderGroupUi();
+    var box = $('presetList'); box.innerHTML = '';
+    if (!presets.length) { box.innerHTML = '<div class="hint">프리셋이 없습니다. ‘새 프리셋 만들기’를 눌러 보세요.</div>'; return; }
+    var shown = presets.filter(function (p) { return curGroup === '*' || (p.group || '') === curGroup; });
+    if (!shown.length) { box.innerHTML = '<div class="hint">이 그룹에는 프리셋이 없습니다.</div>'; return; }
+    // '프리셋 없음' 항목 (파일 없음): 고르면 선택을 해제하고 모든 키를 흰 키로 보여 준다
+    var none = !state || !state.activePreset;
+    var nd = document.createElement('div'); nd.className = 'preset' + (none ? ' active' : ''); nd.style.cursor = 'pointer';
+    var nn = document.createElement('span'); nn.className = 'nm'; nn.textContent = '프리셋 없음  (모든 키를 흰 키로 표시)';
+    var nb = document.createElement('button'); nb.textContent = none ? '사용 중' : '사용'; nb.className = none ? 'primary' : '';
+    nb.onclick = function () { if (!none) patchState({ activePreset: '' }); };
+    nd.onclick = function (e) { if (!none && !e.target.closest('button')) patchState({ activePreset: '' }); };
+    nd.appendChild(nn); nd.appendChild(nb); box.appendChild(nd);
+    shown.forEach(function (p) {
+      var active = state && state.activePreset === p.id;
+      var d = document.createElement('div'); d.className = 'preset' + (active ? ' active' : '');
+      var nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = p.name + '  (' + p.keys + '키)';
+      var dot = null;
+      if (p.accent) { dot = document.createElement('span'); dot.className = 'pdot'; dot.title = '이 프리셋의 강조색'; dot.style.background = rgbaOf(p.accent, p.accentA); }
+      var b1 = document.createElement('button'); b1.textContent = active ? '사용 중' : '사용'; b1.className = active ? 'primary' : '';
+      b1.onclick = function () { if (active) patchState({ activePreset: '' }); else activate(p.id); };
+      var b2 = document.createElement('button'); b2.textContent = '내보내기';
+      b2.onclick = function () {
+        api('GET', '/api/presets/' + p.id).then(function (j) {
+          var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(j)], { type: 'application/json' })); a.download = p.name + '.json'; a.click();
+        });
+      };
+      var b3 = document.createElement('button'); b3.textContent = '삭제'; b3.className = 'danger';
+      b3.onclick = function () { if (confirm('"' + p.name + '" 프리셋을 삭제할까요?')) api('DELETE', '/api/presets/' + p.id).then(function () { loadPresets(); }); };
+      var b4 = document.createElement('button'); b4.textContent = '이름 변경';
+      function rename() {
+        var inp = document.createElement('input'); inp.type = 'text'; inp.value = p.name; inp.maxLength = 60; inp.style.flex = '1'; inp.style.minWidth = '0';
+        d.replaceChild(inp, nm); inp.focus(); inp.select(); b4.textContent = '저장';
+        var done = false;
+        function commit() {
+          if (done) return; done = true;
+          var v = inp.value.trim();
+          if (!v || v === p.name) { renderPresets(); return; }
+          api('GET', '/api/presets/' + p.id).then(function (j) { j.name = v; return api('PUT', '/api/presets/' + p.id, j); })
+            .then(function () { toast('이름을 바꿨습니다'); loadPresets(); }).catch(function () { toast('이름을 바꾸지 못했습니다'); renderPresets(); });
+        }
+        inp.onkeydown = function (e) { if (e.key === 'Enter') commit(); else if (e.key === 'Escape') { done = true; renderPresets(); } };
+        b4.onclick = commit;
+      }
+      b4.onclick = rename;
+      var gsel = groupSelect(p.group, function (sel) {
+        var g = sel.value;
+        if (g === '__new') { g = askGroup(); if (!g) { sel.value = p.group || ''; return; } var l = extraGroups(); if (l.indexOf(g) < 0) l.push(g); saveExtra(l); }
+        mutatePreset(p.id, function (j) { j.group = g; }).then(function () { toast('그룹을 옮겼습니다'); return loadPresets(); });
+      });
+      gsel.title = '캐릭터 그룹';
+      d.style.cursor = 'pointer'; d.title = active ? '' : '클릭하면 이 프리셋을 사용합니다';
+      d.onclick = function (e) {                       // 줄의 빈 곳을 눌러도 적용 (버튼·선택칸·입력칸은 제외)
+        if (active || e.target.closest('button, select, input')) return;
+        activate(p.id);
+      };
+      var grip = document.createElement('span'); grip.className = 'grip'; grip.title = '끌어서 순서 바꾸기';
+      makeSortable(d, 'preset', p.id, false, function (from, to, after) {
+        var ids = moveKey(presets.map(function (x) { return x.id; }), from, to, after); setOrder('mko.presetOrder', ids);
+        presets = sortByOrder(presets, ids, function (x) { return x.id; }); renderPresets();
+      });
+      d.insertBefore(grip, d.firstChild);
+      d.appendChild(nm); if (dot) d.appendChild(dot); d.appendChild(gsel); d.appendChild(b1); d.appendChild(b4); d.appendChild(b2); d.appendChild(b3); box.appendChild(d);
+    });
+  }
+  $('btnImport').onclick = function () { $('fileImport').click(); };
+  $('fileImport').onchange = function () {
+    var f = this.files[0]; if (!f) return;
+    f.text().then(function (t) {
+      var j = JSON.parse(t); if (!j.keys) throw new Error('프리셋 형식이 아닙니다');
+      var id = 'p' + Date.now().toString(36);
+      return api('PUT', '/api/presets/' + id, j).then(function () { toast('가져왔습니다'); loadPresets(); });
+    }).catch(function (e) { toast('실패: ' + e.message); });
+    this.value = '';
+  };
+
+  // ------------------------------------------------------------ 스크린샷 → 프리셋
+  var img = null, cal = { x0: 0, y0: 0, scale: 1 }, cells = [], idata = null;
+  var shot = $('shot'), sctx = shot.getContext('2d', { willReadFrequently: true });
+
+  function loadImageFromBlob(b) {
+    var url = URL.createObjectURL(b); var im = new Image();
+    im.onload = function () { setImage(im); }; im.src = url;
+  }
+  function setImage(im) {
+    img = im; shot.width = im.naturalWidth; shot.height = im.naturalHeight;
+    sctx.drawImage(im, 0, 0); idata = sctx.getImageData(0, 0, shot.width, shot.height);
+    $('calibBox').hidden = false;
+    var c = autoCalibrate(idata);
+    if (c) { cal = c; $('calibInfo').textContent = '자동 보정됨'; } else { cal = { x0: 20, y0: 20, scale: 1 }; $('calibInfo').textContent = '자동 보정 실패 - 직접 맞춰 주세요'; }
+    syncCalibInputs(); recompute(true);
+  }
+  function syncCalibInputs() { $('cX').value = cal.x0; $('cY').value = cal.y0; $('cS').value = (+cal.scale).toFixed(3); }
+
+  function isPanelPx(d, i) { var r = d[i], g = d[i + 1], b = d[i + 2], mx = Math.max(r, g, b), mn = Math.min(r, g, b); return mn >= 205 && mx - mn <= 16; }
+  function runs(arr) { var out = [], s = -1; for (var i = 0; i < arr.length; i++) { if (arr[i] && s < 0) s = i; if (!arr[i] && s >= 0) { out.push([s, i - 1]); s = -1; } } if (s >= 0) out.push([s, arr.length - 1]); return out; }
+
+  // 키보드 패널(연한 회색)을 찾고, 키 행 6개의 위치로 배율과 Esc 좌상단을 추정한다.
+  function autoCalibrate(id) {
+    var W = id.width, H = id.height, d = id.data, x, y;
+    var colCount = new Int32Array(W);
+    for (y = 0; y < H; y++) for (x = 0; x < W; x++) if (isPanelPx(d, (y * W + x) * 4)) colCount[x]++;
+    var px0 = -1, px1 = -1;
+    for (x = 0; x < W; x++) if (colCount[x] > H * 0.25) { if (px0 < 0) px0 = x; px1 = x; }
+    if (px0 < 0 || px1 - px0 < 200) return null;
+    var width = px1 - px0 + 1, gap = new Array(H);
+    for (y = 0; y < H; y++) { var c = 0; for (x = px0; x <= px1; x++) if (isPanelPx(d, (y * W + x) * 4)) c++; gap[y] = c / width >= 0.9; }
+    var segs = runs(gap.map(function (g) { return !g; })).filter(function (s) { return s[1] - s[0] + 1 >= 12; });
+    for (var i = 0; i + 5 < segs.length; i++) {
+      var hs = [], ok = true;
+      for (var j = 0; j < 6; j++) hs.push(segs[i + j][1] - segs[i + j][0] + 1);
+      for (j = 0; j < 6; j++) if (hs[j] < 20 || hs[j] > 70 || Math.abs(hs[j] - hs[0]) > 4) ok = false;
+      if (!ok) continue;
+      var t = segs.slice(i, i + 6).map(function (s) { return s[0]; });
+      var pitch = (t[5] - t[2]) / 3, scale = pitch / MKO_PX;
+      // 숫자 행 밴드에서 첫 번째 키 열 찾기
+      var y0 = segs[i + 1][0], y1 = segs[i + 1][1], notPanel = new Array(px1 - px0 + 1);
+      for (x = px0; x <= px1; x++) { var allP = true; for (y = y0; y <= y1; y++) if (!isPanelPx(d, (y * W + x) * 4)) { allP = false; break; } notPanel[x - px0] = !allP; }
+      var rs = runs(notPanel).filter(function (r) { return r[1] - r[0] + 1 >= 20 * scale; });
+      if (!rs.length) continue;
+      return { x0: px0 + rs[0][0], y0: t[0], scale: scale };
+    }
+    return null;
+  }
+
+  function cellRect(e) {
+    var u = MKO_PX * cal.scale, s = Math.max(1, Math.round(cal.scale));
+    return { x: Math.round(cal.x0 + e.x * u), y: Math.round(cal.y0 + e.y * u), w: Math.round(e.w * u) - s, h: Math.round(e.h * u) - s };
+  }
+  // 긴 키(Space, Shift, 넘버패드 0 등)에서 Maple 은 1칸 크기 아이콘을 가운데에 그린다 → 가운데 1칸만 잘라 저장.
+  // 단, 칸 전체를 회색으로 채운 시스템 키(Tab, Del 등)는 전체를 저장한다.
+  function iconRectFor(e, r) {
+    if (e.w < 1.3 && e.h < 1.3) return { rect: r, center: false };
+    var u = MKO_PX * cal.scale, s = Math.max(1, Math.round(cal.scale)), side = Math.round(u) - s;
+    var d = idata.data, sum = 0, n = 0, x = r.x + Math.max(2, Math.round(2 * cal.scale));
+    for (var y = r.y + Math.round(r.h * 0.25); y < r.y + Math.round(r.h * 0.75); y++) {
+      if (x < 0 || x >= shot.width || y < 0 || y >= shot.height) continue;
+      var i = (y * shot.width + x) * 4; sum += 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]; n++;
+    }
+    if (n && sum / n < 200) return { rect: r, center: false };      // 가장자리까지 채워진 키
+    return { rect: { x: r.x + Math.round((r.w - side) / 2), y: r.y + Math.round((r.h - side) / 2), w: side, h: side }, center: true };
+  }
+  function stats(r) {
+    var inset = Math.max(2, Math.round(2 * cal.scale)), x0 = r.x + inset, y0 = r.y + inset, w = r.w - inset * 2, h = r.h - inset * 2;
+    if (w < 4 || h < 4 || x0 < 0 || y0 < 0 || x0 + w > shot.width || y0 + h > shot.height) return { colored: 0, mean: 255, valid: false };
+    var d = idata.data, n = 0, col = 0, sum = 0, dark = 0;
+    for (var y = y0; y < y0 + h; y++) for (var x = x0; x < x0 + w; x++) {
+      var i = (y * shot.width + x) * 4, R = d[i], G = d[i + 1], B = d[i + 2], mx = Math.max(R, G, B), mn = Math.min(R, G, B);
+      var lum = 0.299 * R + 0.587 * G + 0.114 * B; sum += lum; n++;
+      if (lum < 150) dark++;
+      if (mx > 60 && (mx - mn) / mx > 0.35) col++;
+    }
+    return { colored: col / n, mean: sum / n, dark: dark / (cal.scale * cal.scale), valid: true };
+  }
+
+  // 게임의 단축키 화면에는 텐키(넘버패드)가 없으므로 인식 대상에서 뺀다
+  var SCAN_LAYOUT = MKO_LAYOUT.filter(function (e) { return e.grp !== 'np'; });
+  // 드래그하는 동안에는 격자 선만 다시 그린다 (칸 분석·썸네일은 놓을 때 한 번)
+  function drawGrid() {
+    sctx.putImageData(idata, 0, 0); sctx.lineWidth = 1; sctx.strokeStyle = 'rgba(255,0,120,.9)';
+    SCAN_LAYOUT.forEach(function (e) { var r = cellRect(e); sctx.strokeRect(r.x + .5, r.y + .5, r.w, r.h); });
+  }
+  function recompute(reselect) {
+    // 이미지 + 그리드 그리기
+    sctx.putImageData(idata, 0, 0);
+    sctx.lineWidth = 1; sctx.strokeStyle = 'rgba(255,0,120,.9)';
+    var prev = {}; cells.forEach(function (c) { prev[c.id] = c; });
+    cells = SCAN_LAYOUT.map(function (e) {
+      var r = cellRect(e), st = stats(r);
+      sctx.strokeRect(r.x + .5, r.y + .5, r.w, r.h);
+      // 빈 칸 = 거의 흰 배경에 색 없음. 아이콘 = 색이 있는 픽셀이 있음. 회색 시스템 키(메뉴 등) = 배경이 어두운 회색.
+      //   긴 키(Space 등)의 회색 라벨은 어두운 픽셀 수로 판별 (글자만 있는 빈 칸은 100개 미만)
+      var has = st.valid && (st.colored > 0.015 || st.mean < 190 || st.dark > 250);
+      var old = prev[e.id];
+      var ic = iconRectFor(e, r);
+      return { id: e.id, rect: r, iconRect: ic.rect, center: ic.center, has: has, sel: (reselect || !old) ? has : old.sel, label: old ? old.label : '' };
+    });
+    renderCells();
+  }
+  function thumb(r) {
+    var c = document.createElement('canvas'), w = Math.max(1, r.w), h = Math.max(1, r.h), k = Math.min(1, 96 / Math.max(w, h));
+    c.width = Math.round(w * k); c.height = Math.round(h * k);
+    var g = c.getContext('2d'); g.imageSmoothingQuality = 'high';
+    g.drawImage(shot, r.x, r.y, w, h, 0, 0, c.width, c.height); return c;
+  }
+  function renderCells() {
+    var box = $('cells'); box.innerHTML = '';
+    // 그리드 선이 그려진 canvas 가 아니라 원본 이미지로 썸네일을 만들기 위해 원본을 다시 그려 둔다
+    var keep = sctx.getImageData(0, 0, shot.width, shot.height);
+    sctx.putImageData(idata, 0, 0);
+    cells.forEach(function (c) {
+      var d = document.createElement('div'); d.className = 'cell' + (c.has ? '' : ' empty');
+      var im = document.createElement('img'); im.src = thumb(c.iconRect).toDataURL('image/png'); c.icon = im.src;
+      var id = document.createElement('div'); id.className = 'id'; id.textContent = mkoLabel(c.id);
+      var lb = document.createElement('label'); var cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = c.sel;
+      cb.onchange = function () { c.sel = cb.checked; }; lb.appendChild(cb); lb.appendChild(document.createTextNode('사용'));
+      var tx = document.createElement('input'); tx.type = 'text'; tx.placeholder = '표시 이름(선택)'; tx.value = c.label; tx.oninput = function () { c.label = tx.value; };
+      d.appendChild(im); d.appendChild(id); d.appendChild(lb); d.appendChild(tx); box.appendChild(d);
+    });
+    sctx.putImageData(keep, 0, 0);
+  }
+
+  function readCalib() { cal = { x0: +$('cX').value || 0, y0: +$('cY').value || 0, scale: +$('cS').value || 1 }; recompute(true); }
+  ['cX', 'cY', 'cS'].forEach(function (id) { $(id).onchange = readCalib; });
+  $('btnAuto').onclick = function () { if (idata) { var c = autoCalibrate(idata); if (c) { cal = c; syncCalibInputs(); recompute(true); toast('자동 보정했습니다'); } else toast('자동 보정 실패'); } };
+  // 격자를 끌어서 맞춘다 (클릭 한 번으로 위치를 찍는 방식 대신)
+  var drag = null;
+  shot.style.cursor = 'move'; shot.style.touchAction = 'none';
+  shot.onpointerdown = function (ev) {
+    if (!idata) return; ev.preventDefault();
+    var r = shot.getBoundingClientRect();
+    drag = { cx: ev.clientX, cy: ev.clientY, x0: cal.x0, y0: cal.y0, k: shot.width / r.width };
+    try { shot.setPointerCapture(ev.pointerId); } catch (e) { }
+  };
+  shot.onpointermove = function (ev) {
+    if (!drag) return;
+    cal.x0 = Math.round(drag.x0 + (ev.clientX - drag.cx) * drag.k); cal.y0 = Math.round(drag.y0 + (ev.clientY - drag.cy) * drag.k);
+    syncCalibInputs(); drawGrid();
+  };
+  function endDrag() { if (!drag) return; var moved = drag.x0 !== cal.x0 || drag.y0 !== cal.y0; drag = null; if (moved) { $('calibInfo').textContent = '직접 맞춤'; recompute(true); } }
+  shot.onpointerup = endDrag; shot.onpointercancel = endDrag;
+  $('btnAll').onclick = function () { cells.forEach(function (c) { c.sel = true; }); renderCells(); };
+  $('btnNone').onclick = function () { cells.forEach(function (c) { c.sel = false; }); renderCells(); };
+  $('btnAutoSel').onclick = function () { cells.forEach(function (c) { c.sel = c.has; }); renderCells(); };
+  // 저장이 끝나면 만들던 화면(이미지·격자·선택·이름)을 모두 비우고 처음 상태로 돌린다
+  function resetCreate() {
+    img = null; idata = null; cells = []; drag = null;
+    sctx.clearRect(0, 0, shot.width, shot.height); shot.width = 1; shot.height = 1;
+    $('cells').innerHTML = ''; $('newName').value = ''; $('calibInfo').textContent = '';
+    $('calibBox').hidden = true; window.scrollTo(0, 0);
+  }
+  $('btnSave').onclick = function () {
+    var name = $('newName').value.trim(); if (!name) { toast('프리셋 이름을 입력하세요'); $('newName').focus(); return; }
+    var keys = {}, n = 0;
+    cells.forEach(function (c) { if (c.sel) { keys[c.id] = { icon: c.icon }; if (c.center) keys[c.id].center = true; if (c.label.trim()) keys[c.id].label = c.label.trim(); n++; } });
+    if (!n) { toast('선택된 키가 없습니다'); return; }
+    var id = 'p' + Date.now().toString(36);
+    api('PUT', '/api/presets/' + id, { version: 1, name: name, group: $('newGroup').value === '__new' ? '' : $('newGroup').value, created: new Date().toISOString(), accent: $('stAccent').value, accentA: clampA($('stAlpha').value), keys: keys })
+      .then(function () { return patchState({ activePreset: id }); })
+      .then(function () { toast('"' + name + '" 저장 (' + n + '키) - 사용 중으로 설정됨'); resetCreate(); loadPresets(); })
+      .catch(function (e) { toast('저장 실패: ' + e.message); });
+  };
+
+  // 입력 경로: 파일 선택 / 드래그 / 붙여넣기 / ?devimg=
+  $('btnPick').onclick = function () { $('filePick').click(); };
+  $('filePick').onchange = function () { if (this.files[0]) loadImageFromBlob(this.files[0]); this.value = ''; };
+  var drop = $('drop');
+  ['dragover', 'dragenter'].forEach(function (n) { document.addEventListener(n, function (e) { e.preventDefault(); drop.classList.add('over'); }); });
+  ['dragleave', 'drop'].forEach(function (n) { document.addEventListener(n, function (e) { e.preventDefault(); drop.classList.remove('over'); }); });
+  document.addEventListener('drop', function (e) { var f = e.dataTransfer.files[0]; if (f && /^image\//.test(f.type)) loadImageFromBlob(f); });
+  document.addEventListener('paste', function (e) {
+    var items = (e.clipboardData || {}).items || [];
+    for (var i = 0; i < items.length; i++) if (items[i].type.indexOf('image') === 0) { loadImageFromBlob(items[i].getAsFile()); e.preventDefault(); return; }
+  });
+  var dev = new URLSearchParams(location.search).get('devimg');
+  if (dev && /^[A-Za-z0-9._-]+$/.test(dev)) { var di = new Image(); di.onload = function () { setImage(di); }; di.src = '/' + dev; }
+
+  // 시작
+  // 미리보기 테스트: 이 화면에서 누른 키를 미리보기에 전달 (게임 포커스와 무관)
+  (function () {
+    var frs = [$('pvFrame'), $('pvFrame2')];
+    var SCROLL = { ' ': 1, Space: 1, ArrowUp: 1, ArrowDown: 1, ArrowLeft: 1, ArrowRight: 1, PageUp: 1, PageDown: 1, Home: 1, End: 1 };
+    function send(e, d) {
+      if (capTarget) return;
+      var t = e.target && e.target.tagName; if (t === 'INPUT' || t === 'TEXTAREA' || t === 'SELECT') return;
+      // 키 테스트 중 화면이 스크롤되거나 포커스된 버튼이 눌리지 않도록 막는다 (미리보기가 보이는 탭에서만, 단축키 조합은 제외)
+      var testing = $('tab-home').classList.contains('on') || $('tab-look').classList.contains('on');
+      if (testing && (SCROLL[e.code] || SCROLL[e.key] || (/^Numpad/.test(e.code) && e.code !== 'NumpadEnter')) && !e.ctrlKey && !e.altKey && !e.metaKey) e.preventDefault();
+      if (e.repeat) return;
+      var id = codeToId(e.code); if (!id) return;
+      frs.forEach(function (fr) { if (fr.contentWindow) fr.contentWindow.postMessage({ t: 'pkey', k: id, d: d }, location.origin); });
+      if (d) { var c = document.createElement('span'); c.className = 'chip d'; c.textContent = '▼ ' + mkoLabel(id) + ' (테스트)';
+        var log = $('log'); log.appendChild(c); while (log.children.length > 14) log.firstChild.remove(); }
+    }
+    // 미리보기 프레임 안을 클릭해 포커스가 그쪽에 있을 때는 프레임이 키를 넘겨준다
+    window.addEventListener('message', function (e) {
+      var m = e.data; if (e.origin !== location.origin || !m || m.t !== 'pkeyraw' || typeof m.code !== 'string') return;
+      if (!frs.some(function (fr) { return fr.contentWindow === e.source; })) return;
+      send({ code: m.code, key: m.key, target: document.body, repeat: false, ctrlKey: false, altKey: false, metaKey: false, preventDefault: function () { } }, m.d ? 1 : 0);
+    });
+    document.addEventListener('keydown', function (e) { send(e, 1); });
+    document.addEventListener('keyup', function (e) { send(e, 0); });
+  })();
+
+  api('GET', '/api/state').then(function (s) { state = s; renderState(); loadPresets(); connect(); });
+})();
+</script>
+</body>
+</html>

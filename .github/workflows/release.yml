@@ -1,0 +1,50 @@
+name: release
+
+# v로 시작하는 태그를 push 하면 공개 소스로 Windows 빌드 → Release 에 zip 과 SHA256 업로드
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Stamp version and update repo
+        shell: pwsh
+        run: |
+          $v = "${{ github.ref_name }}".TrimStart('v')
+          $f = 'helper/Program.cs'
+          $t = Get-Content $f -Raw -Encoding UTF8
+          $t = $t -replace 'public const string Current = "[^"]*";', "public const string Current = `"$v`";"
+          $t = $t -replace 'public const string Repo = "[^"]*";', "public const string Repo = `"${{ github.repository }}`";"
+          [IO.File]::WriteAllText($f, $t, (New-Object Text.UTF8Encoding($true)))
+
+      - name: Build
+        shell: cmd
+        run: build.bat
+
+      - name: Package and hash
+        shell: pwsh
+        run: |
+          $tag = "${{ github.ref_name }}"
+          New-Item -ItemType Directory dist/MapleKeyOverlay | Out-Null
+          Copy-Item MapleKeyOverlay.exe, README.md dist/MapleKeyOverlay/
+          Copy-Item web dist/MapleKeyOverlay/web -Recurse
+          Compress-Archive dist/MapleKeyOverlay "MapleKeyOverlay-$tag.zip"
+          Copy-Item MapleKeyOverlay.exe "MapleKeyOverlay-$tag.exe"
+          Get-FileHash "MapleKeyOverlay-$tag.zip", "MapleKeyOverlay-$tag.exe" -Algorithm SHA256 |
+            ForEach-Object { "$($_.Hash.ToLower())  $(Split-Path $_.Path -Leaf)" } | Set-Content SHA256SUMS.txt
+          Get-Content SHA256SUMS.txt
+
+      - name: Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = "${{ github.ref_name }}"
+          gh release create $tag "MapleKeyOverlay-$tag.zip" "MapleKeyOverlay-$tag.exe" SHA256SUMS.txt --title $tag --notes "SHA256 값은 SHA256SUMS.txt 와 비교해 확인할 수 있습니다. 압축 파일에는 exe 와 web 폴더(제어판/오버레이 화면)가 함께 들어 있습니다."
