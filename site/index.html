@@ -47,6 +47,25 @@
   .steps li::before { content:counter(s); flex:none; width:32px; height:32px; border-radius:50%; display:grid; place-items:center; background:linear-gradient(135deg,var(--acc),var(--acc2)); font-weight:800; }
   .steps b { display:block; } .steps span { color:var(--dim); font-size:14.5px; }
   .steps .mini { display:block; margin-top:12px; width:100%; max-width:300px; border:1px solid var(--line); border-radius:10px; }
+  /* 프리셋 만들기 안내 애니메이션 (9초 반복: 단축키 → 드래그 → 붙여넣기) */
+  .guide { border:1px solid var(--line); border-radius:14px; background:#0f0f16; padding:14px; margin:12px 0 16px; }
+  .gstage { position:relative; height:340px; display:flex; justify-content:center; border-radius:10px; overflow:hidden; background:#0b0b10; }
+  .gimg { position:relative; height:100%; aspect-ratio:869 / 769; background:url(guide.png) center/100% 100% no-repeat; overflow:hidden; }
+  .gsel { position:absolute; left:12.2%; top:22%; width:0; height:0; border:2px dashed #fff; border-radius:3px; opacity:0; box-shadow:0 0 0 999px rgba(0,0,0,.5); animation:gsel 9s infinite; }
+  .gcur { position:absolute; left:12.2%; top:22%; width:20px; height:20px; margin:-2px 0 0 -2px; opacity:0; animation:gcur 9s infinite; z-index:3; filter:drop-shadow(0 1px 2px rgba(0,0,0,.6)); }
+  .gcap { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); display:flex; align-items:center; gap:8px; padding:12px 16px; border-radius:12px; background:rgba(15,15,22,.88); border:1px solid var(--line); opacity:0; z-index:4; white-space:nowrap; font-size:13px; color:var(--dim); }
+  .gcap kbd { font:inherit; font-weight:700; color:#fff; min-width:38px; text-align:center; padding:7px 12px; border-radius:8px; background:linear-gradient(#3a3a4c,#2a2a3a); border:1px solid #555; box-shadow:0 3px 0 #1a1a24; }
+  .gcap .pl { color:var(--dim); font-weight:700; }
+  .gk1 { animation:gk1 9s infinite; } .gk3 { animation:gk3 9s infinite; }
+  .gk1 kbd { animation:gpress1 9s infinite; } .gk3 kbd { animation:gpress3 9s infinite; }
+  @keyframes gk1 { 0%{opacity:0;transform:translate(-50%,-44%)} 4%,28%{opacity:1;transform:translate(-50%,-50%)} 33%,100%{opacity:0} }
+  @keyframes gpress1 { 0%,8%{transform:none} 11%,15%{transform:translateY(3px);box-shadow:0 0 0 #1a1a24;border-color:var(--acc)} 18%,100%{transform:none} }
+  @keyframes gsel { 0%,34%{width:0;height:0;opacity:0} 35%{opacity:1;width:0;height:0} 62%{opacity:1;width:73.4%;height:31.3%} 68%{opacity:1;width:73.4%;height:31.3%} 72%,100%{opacity:0;width:73.4%;height:31.3%} }
+  @keyframes gcur { 0%,33%{opacity:0;left:12.2%;top:22%} 35%{opacity:1;left:12.2%;top:22%} 62%{opacity:1;left:85.6%;top:53.3%} 68%{opacity:1;left:85.6%;top:53.3%} 71%,100%{opacity:0;left:85.6%;top:53.3%} }
+  @keyframes gk3 { 0%,70%{opacity:0;transform:translate(-50%,-44%)} 74%,96%{opacity:1;transform:translate(-50%,-50%)} 100%{opacity:0} }
+  @keyframes gpress3 { 0%,78%{transform:none} 81%,85%{transform:translateY(3px);box-shadow:0 0 0 #1a1a24;border-color:var(--acc)} 88%,100%{transform:none} }
+  @media (prefers-reduced-motion: reduce){ .guide *{animation:none!important} .gk1{opacity:1} }
+  .guide { max-width:760px; margin:26px auto 0; }
   .shot { margin:26px auto 0; max-width:520px; border:1px solid var(--line); border-radius:14px; overflow:hidden; }
   .shot img { display:block; width:100%; }
   table { width:100%; border-collapse:collapse; font-size:14.5px; background:var(--card); border:1px solid var(--line); border-radius:14px; overflow:hidden; }
@@ -146,7 +165,14 @@
     <li><div><b>방송 프로그램에 추가</b><span><b style="display:inline">OBS</b>는 소스 + → 브라우저, <b style="display:inline">프릭샷</b>은 하단 소스 영역의 ➕ → 웹 URL 소스를 고르고, 제어판에 표시된 주소(<code>http://127.0.0.1:8765/overlay</code>)를 붙여넣습니다. 웹 주소(브라우저) 소스를 지원하는 프로그램이면 같은 방법으로 쓸 수 있습니다.</span></div></li>
     <li><div><b>프리셋 만들기</b><span>게임에서 <b style="display:inline">Win + Shift + S</b> 로 단축키 설정 창의 키보드 부분을 드래그해 캡처하고, 제어판의 프리셋 만들기에 <b style="display:inline">Ctrl + V</b> 로 붙여넣습니다.</span></div></li>
   </ol>
-  <div class="shot"><img src="guide.png" alt="단축키 설정 창 예시" loading="lazy"></div>
+  <div class="guide" aria-label="프리셋 만들기 방법 안내">
+    <div class="gstage">
+      <div class="gimg"><div class="gsel"></div>
+        <svg class="gcur" viewBox="0 0 24 24"><path d="M4 2l15 9-6.500 1.500L16 20l-3 1.200-3.500-7.500L4 17z" fill="#fff" stroke="#111" stroke-width="1.200" stroke-linejoin="round"/></svg></div>
+      <div class="gcap gk1"><kbd>Win</kbd><span class="pl">+</span><kbd>Shift</kbd><span class="pl">+</span><kbd>S</kbd></div>
+      <div class="gcap gk3"><kbd>Ctrl</kbd><span class="pl">+</span><kbd>V</kbd><span style="margin-left:6px">제어판에 붙여넣기</span></div>
+    </div>
+  </div>
 </div></section>
 
 <section id="safe"><div class="wrap">
