@@ -868,7 +868,7 @@
     renderCells();
   }
   function thumb(r) {
-    var c = document.createElement('canvas'), w = Math.max(1, r.w), h = Math.max(1, r.h), k = Math.min(1, 96 / Math.max(w, h));
+    var c = document.createElement('canvas'), w = Math.max(1, r.w), h = Math.max(1, r.h), k = Math.min(1, 256 / Math.max(w, h));
     c.width = Math.round(w * k); c.height = Math.round(h * k);
     var g = c.getContext('2d'); g.imageSmoothingQuality = 'high';
     g.drawImage(shot, r.x, r.y, w, h, 0, 0, c.width, c.height); return c;
