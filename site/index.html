@@ -222,7 +222,8 @@
 <script>
   // 배포 저장소(소유자/이름). 첫 릴리스가 올라오면 다운로드 버튼이 자동으로 켜지고, 그 전까지는 '곧 공개됩니다'로 표시됩니다.
   var REPO = 'gggip21/maple-key-overlay';
-  var btns = [document.getElementById('dl'), document.getElementById('dl2')];
+  // 첫 화면의 버튼(#dl)은 항상 아래 다운로드 영역으로 스크롤하고, 실제 파일 링크는 다운로드 영역의 버튼(#dl2)이 맡는다
+  var btns = [document.getElementById('dl2')];
   btns.forEach(function (b) { b.setAttribute('aria-disabled', 'true'); b.textContent = '곧 공개됩니다'; b.removeAttribute('href'); });
   if (/^[\w.-]+\/[\w.-]+$/.test(REPO)) {
     fetch('https://api.github.com/repos/' + REPO + '/releases/latest').then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
@@ -232,7 +233,7 @@
         if (/^MapleKeyOverlay-.*\.zip$/.test(a.name) && a.browser_download_url.indexOf(base) === 0) { url = a.browser_download_url; return true; }
       });
       if (!url) return;
-      btns.forEach(function (b) { b.href = url; b.removeAttribute('aria-disabled'); b.textContent = b.id === 'dl' ? 'Windows용 다운로드' : '최신 버전 다운로드'; });
+      btns.forEach(function (b) { b.href = url; b.removeAttribute('aria-disabled'); b.textContent = '최신 버전 다운로드'; });
       document.getElementById('ver').textContent = j.tag_name + ' · Windows 10 / 11 · 무료 · 설치 없이 바로 실행';
       document.getElementById('ver2').textContent = '최신 버전 ' + j.tag_name;
     }).catch(function () { });
