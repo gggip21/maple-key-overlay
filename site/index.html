@@ -70,9 +70,15 @@
   .mnav .mx svg { width:20px; height:20px; fill:none; stroke:#fff; stroke-width:2.6; stroke-linecap:round; }
   .mlogo { padding:30px 24px 22px; font-size:21px; font-weight:900; color:#fff; border-bottom:1px solid #333; }
   .mlogo small { display:block; margin-top:4px; font-size:12px; font-weight:600; color:#7d7d86; }
-  .mgrp { display:flex; align-items:center; gap:8px; padding:14px 20px 8px; font-size:12px; font-weight:800; letter-spacing:.04em; color:#7d7d86; }
+  .mgrp { display:flex; align-items:center; gap:8px; width:100%; padding:14px 20px; border:0; border-bottom:1px solid #333; background:#262628; font:inherit; font-size:13px; font-weight:800; letter-spacing:.04em; color:#b8b8c2; text-align:left; cursor:pointer; }
+  .mgrp:hover { background:#2c2c30; color:#fff; }
+  .mgrp .chev { margin-left:auto; width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round; transition:transform .15s; }
+  .mgrp[aria-expanded=false] .chev { transform:rotate(-90deg); }
+  .mgl[hidden] { display:none; }
+  .mnav .mgl a { padding-left:40px; background:#1d1d1f; }
+  .mnav .mgl a:hover { background:#2c2c30; } .mnav .mgl a.cur { background:#3a3a40; }
   .mgrp img { height:16px; }
-  .mgrp.none { padding:0; border-top:1px solid #333; margin-top:10px; }
+  .mgrp.none { padding:0; border:0; border-top:1px solid #333; margin-top:10px; background:none; cursor:default; height:0; }
   .mnav a { display:flex; align-items:center; gap:14px; padding:18px 20px; border-bottom:1px solid #333; color:#9a9aa4; text-decoration:none; font-weight:800; font-size:15px; line-height:1.35; }
   .mnav a:hover { background:#2c2c30; color:#fff; } .mnav a.cur { background:#3a3a40; color:#fff; }
   .mth { flex:none; width:46px; height:46px; border-radius:8px; background:#3b3b3f; display:grid; place-items:center; overflow:hidden; }
@@ -96,9 +102,11 @@
 <nav class="mnav" id="mNav" aria-label="메뉴" hidden>
   <button type="button" class="mx" id="mX" aria-label="메뉴 닫기"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
   <div class="mlogo">메이플 도구 모음<small>방송용 팬메이드 도구</small></div>
-  <div class="mgrp"><img src="img/leaf.png" alt="">메이플스토리</div>
+  <button type="button" class="mgrp" id="mG1" aria-expanded="true" aria-controls="mL1"><img src="img/leaf.png" alt="">메이플스토리<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+  <div class="mgl" id="mL1">
   <a href="https://gggip21.github.io/job-roulette-board/"><span class="mth"><img src="img/leaf.png" alt=""></span><span class="mtx">직업 룰렛 현황판<small>직업 투표 · 후원 집계</small></span></a>
   <a href="./" class="cur"><span class="mth"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="3"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg></span><span class="mtx">키 입력 오버레이<small>방송용 키 입력 표시</small></span></a>
+  </div>
   <div class="mgrp none"></div>
   <a href="https://gggip21.github.io/job-roulette-board/custom.html"><span class="mth"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><path d="M17 13.5v7M13.5 17h7"/></svg></span><span class="mtx">커스텀 후원 집계 대시보드<small>내가 정한 항목으로 후원 집계</small></span></a>
 </nav>
@@ -209,6 +217,10 @@
     function set(o) { n.hidden = k.hidden = !o; b.setAttribute('aria-expanded', o); }
     b.onclick = function () { set(true); }; k.onclick = document.getElementById('mX').onclick = function () { set(false); };
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') set(false); });
+    var g = document.getElementById('mG1'), l = document.getElementById('mL1'), K = 'mko.site.menu1';
+    function fold(open) { l.hidden = !open; g.setAttribute('aria-expanded', open); }
+    try { if (localStorage.getItem(K) === '0') fold(false); } catch (e) { }
+    g.onclick = function () { var o = l.hidden; fold(o); try { localStorage.setItem(K, o ? '1' : '0'); } catch (e) { } };
   })();
 </script>
 </body>
