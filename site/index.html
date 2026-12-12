@@ -237,6 +237,13 @@
       });
     }).catch(function () { });
   }
+  // '다운로드' 링크: 다운로드 영역이 화면 맨 위가 아니라 아래쪽에 오도록 스크롤해서, 위의 동작 방식 설명이 함께 보이게 한다
+  document.querySelectorAll('a[href="#download"]').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      var el = document.getElementById('download'); if (!el) return;
+      e.preventDefault(); el.scrollIntoView({ behavior: 'smooth', block: 'end' }); history.replaceState(null, '', '#download');
+    });
+  });
   (function () {
     var b = document.getElementById('mBtn'), n = document.getElementById('mNav'), k = document.getElementById('mBack');
     function set(o) { n.hidden = k.hidden = !o; b.setAttribute('aria-expanded', o); }
